@@ -81,3 +81,13 @@
 .fc .fc-list-day-cushion { background: var(--color-gris-100); }
 .fc .fc-daygrid-more-link { font-weight: 600; color: var(--color-nuit-700); }
 .fc .fc-event.a-confirmer { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgb(255 255 255 / 0.22) 6px 12px); }
+
+/* L'offre gratuite de Netlify affiche un badge en bas à droite : les barres du bas passent au-dessus pour rester utilisables. */
+:root:has(#nl-badge-frame) {
+  --badge: 4rem;
+}
+@media (width < 64rem) {
+  body:has(#nl-badge-frame):has(.barre-basse) {
+    padding-bottom: var(--badge);
+  }
+}

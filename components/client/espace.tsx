@@ -259,10 +259,10 @@ export function PageEspace() {
         </nav>
       </div>
       <div className="cadre pt-6 md:pt-8">{contenu[onglet]}</div>
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-gris-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Mon espace">
+      <nav className="barre-basse fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-gris-200 bg-white pb-[max(env(safe-area-inset-bottom),var(--badge,0px))] md:hidden" aria-label="Mon espace">
         {ONGLETS.map(([k, , t, I]) => <button key={k} type="button" aria-current={onglet === k ? "page" : undefined} onClick={() => aller(k)} className="relative flex min-h-15 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold text-gris-600 aria-[current]:text-orange-700"><I className="size-6" aria-hidden />{t}{k === "messages" && nonLus > 0 && <span className="absolute top-1.5 right-1/4 size-3 rounded-full border-2 border-white bg-orange-600" />}</button>)}
       </nav>
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-20 z-50 flex justify-center md:bottom-6">{avis && <p role={avis.ko ? "alert" : "status"} className={`max-w-lg rounded-lg px-5 py-3.5 font-semibold text-white shadow-haut ${avis.ko ? "bg-[#8f1623]" : "bg-nuit-900"}`}>{avis.t}</p>}</div>
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-[calc(5rem+var(--badge,0px))] z-50 flex justify-center md:bottom-6">{avis && <p role={avis.ko ? "alert" : "status"} className={`max-w-lg rounded-lg px-5 py-3.5 font-semibold text-white shadow-haut ${avis.ko ? "bg-[#8f1623]" : "bg-nuit-900"}`}>{avis.t}</p>}</div>
       {visite && <VisiteGuidee prenom={e.client.prenom} nom={site.nom} onFermer={fermerVisite} action={{ texte: e.demandes.length ? "Écrire un message" : "Demander un devis", faire: () => { fermerVisite(); router.push(e.demandes.length ? "/espace?onglet=messages" : suite); } }} />}
       {sortir && <Fenetre titre="Se déconnecter ?" etroite onFermer={() => setSortir(false)}><div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button className="btn btn-clair" onClick={() => setSortir(false)}>Annuler</button><button className="btn btn-orange" onClick={() => { espace.deconnecter().then(() => { router.replace("/"); router.refresh(); }, () => setSortir(false)); }}>Se déconnecter</button></div></Fenetre>}
     </div>

@@ -108,7 +108,7 @@ function Coque({ children }: { children: React.ReactNode }) {
         {MODE_DEMO && <p className="bg-orange-100 px-4 py-2 text-center text-[15px] text-nuit-900"><strong>Démonstration.</strong> Clients, devis et montants sont fictifs et restent dans ce navigateur.</p>}
         <main className="mx-auto max-w-7xl px-4 pt-5 pb-32 md:px-8 md:pt-8 lg:pb-12">{children}</main>
       </div>
-      <nav aria-label="Raccourcis" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-gris-200 bg-white px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Raccourcis" className="barre-basse fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-gris-200 bg-white px-1 pb-[max(env(safe-area-inset-bottom),var(--badge,0px))] lg:hidden">
         <Lien href="/pro" aria-current={actif("/pro") ? "page" : undefined} className={bas}><LayoutDashboard aria-hidden />Accueil</Lien>
         <Lien href="/pro/devis" aria-current={actif("/pro/devis") ? "page" : undefined} className={bas}><FileText aria-hidden />Devis</Lien>
         <button type="button" onClick={() => setCreer(true)} className={bas}><span className="-mt-6 grid size-14 place-items-center rounded-2xl bg-orange-600 text-white shadow-doux"><Plus className="size-7" aria-hidden /></span>Créer</button>

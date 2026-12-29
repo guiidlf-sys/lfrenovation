@@ -135,7 +135,7 @@ export function BarreEnregistrer({ modifie, occupe, onEnregistrer, onAnnuler, te
   }, [modifie, nonEnregistre]);
   if (!modifie) return null;
   return (
-    <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mt-6 flex items-center gap-3 rounded-xl bg-nuit-900 p-3 pl-5 text-white shadow-haut lg:bottom-4">
+    <div className="sticky bottom-[calc(4.75rem+max(env(safe-area-inset-bottom),var(--badge,0px)))] z-30 mt-6 flex items-center gap-3 rounded-xl bg-nuit-900 p-3 pl-5 text-white shadow-haut lg:bottom-[max(1rem,var(--badge,0px))]">
       <span className="mr-auto hidden font-semibold sm:block">Modifications non enregistrées</span>
       {onAnnuler && <button type="button" className="btn btn-petit hover:bg-white/10" onClick={onAnnuler}>Annuler</button>}
       <button type="button" className="btn btn-orange btn-petit flex-1 sm:flex-none" disabled={occupe} onClick={onEnregistrer}>{occupe ? "Enregistrement…" : texte}</button>

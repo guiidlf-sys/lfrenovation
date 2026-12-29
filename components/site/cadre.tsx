@@ -156,7 +156,7 @@ export function CadreSite({ children }: { children: React.ReactNode }) {
       <main id="contenu">{children}</main>
       {!application && <Pied />}
       {/* Sur téléphone, les deux actions utiles restent sous le pouce. */}
-      {!application && <div className="sticky bottom-0 z-30 grid grid-cols-[auto_1fr] gap-2 border-t border-gris-200 bg-white/95 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      {!application && <div className="sticky bottom-0 z-30 grid grid-cols-[auto_1fr] gap-2 border-t border-gris-200 bg-white/95 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom),var(--badge,0px))] backdrop-blur md:hidden">
         <a href={telLien(p.telephone)} className="btn btn-clair btn-petit" aria-label={`Appeler le ${p.telephone}`}><Phone className="size-5" aria-hidden />Appeler</a>
         <Link href="/contact" className="btn btn-orange btn-petit">Demander un devis</Link>
       </div>}

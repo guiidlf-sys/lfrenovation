@@ -167,7 +167,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
           {erreur ? (<><p role="alert" className="text-lg font-semibold">{erreur}</p><button className="btn btn-orange" onClick={() => void charger()}>Réessayer</button></>) : <p role="status">Chargement de vos données…</p>}
         </div>
       )}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-24 z-[80] flex justify-center lg:bottom-6">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-[calc(6rem+var(--badge,0px))] z-[80] flex justify-center lg:bottom-6">
         {avis && (
           <p key={avis.n} role={avis.erreur ? "alert" : "status"} className={`max-w-lg rounded-lg px-5 py-3.5 font-semibold text-white shadow-haut ${avis.erreur ? "bg-[#8f1623]" : "bg-nuit-900"}`}>{avis.texte}</p>
         )}
