@@ -54,3 +54,9 @@ test("salutation selon l'heure", async () => {
   const { salut } = await import("../lib/format");
   assert.deepEqual([3, 8, 11, 12, 17, 18, 23].map(salut), ["Bonsoir", "Bonjour", "Bonjour", "Bon après-midi", "Bon après-midi", "Bonsoir", "Bonsoir"]);
 });
+
+test("la messagerie affiche le prénom du dirigeant", async () => {
+  const { interlocuteur } = await import("../lib/format");
+  assert.equal(interlocuteur({ nom: "Entreprise", legal: { responsable: " Camille EXEMPLE" } }), "Camille");
+  assert.equal(interlocuteur({ nom: "Entreprise", legal: { responsable: "" } }), "Entreprise");
+});

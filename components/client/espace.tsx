@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Download, FileText, House, LogOut, MessageCircle, Play, type LucideIcon } from "lucide-react";
 import type { Devis, EspaceClient, Facture, RdvClient, StatutDemande, StatutDevis } from "@/lib/types";
 import { etatFacture, resteAPayer, statutDevis } from "@/lib/calculs";
-import { ajouterJours, aujourdhui, dateFr, dateLongue, euros, heureFr, nomClient, versISO } from "@/lib/format";
+import { ajouterJours, aujourdhui, dateFr, dateLongue, euros, heureFr, nomClient, versISO, interlocuteur } from "@/lib/format";
 import { ETATS_FACTURE, TYPES_FACTURE, type Ton } from "@/lib/libelles";
 import { creerPdf, nomPdf } from "@/lib/pdf";
 import { espace, magasin } from "@/lib/store";
@@ -235,7 +235,7 @@ export function PageEspace() {
       </div>
     ),
     messages: (
-      <section className="carte overflow-hidden"><h2 className="border-b border-gris-200 px-5 py-4 text-xl md:px-6">Vos échanges avec {site.nom}</h2>
+      <section className="carte overflow-hidden"><h2 className="border-b border-gris-200 px-5 py-4 text-xl md:px-6">Vos échanges avec {interlocuteur(site)}</h2>
         <Discussion className="h-[calc(100dvh-24rem)] min-h-96" messages={e.messages} moi="client" brouillon={brouillon} vide="Une question sur votre projet ? Écrivez-nous ici, nous vous répondons au même endroit." onEnvoyer={envoyer} />
         {magasin.demo && <p className="border-t border-gris-200 bg-orange-50 px-5 py-3 text-[15px]">En démonstration, répondez à la place de l&apos;entreprise depuis <Link href="/pro/messages" className="font-semibold underline">Espace pro, Messages</Link>.</p>}</section>
     ),
