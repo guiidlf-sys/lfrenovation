@@ -1,0 +1,84 @@
+import "fake-indexeddb/auto";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { espaceDemo as client, magasinDemo as m } from "../lib/store/demo";
+import { ajouterJours, aujourdhui } from "../lib/format";
+
+test("facture : brouillon, émission, verrouillage, paiements, avoir", async () => {
+  const [client] = await m.lister("clients");
+  const [modele] = (await m.lister("factures")).filter((f) => f.statut === "brouillon");
+  const f = { ...modele, id: crypto.randomUUID(), client_id: client.id, devis_id: null, numero: null };
+  await m.enregistrer("factures", f);
+  const paiement = { id: crypto.randomUUID(), facture_id: f.id, date: aujourdhui(), montant: 10, moyen: "Virement", note: "", created_at: "" };
+  await assert.rejects(m.enregistrer("paiements", paiement), /Émettez/);
+  const e = await m.emettreFacture(f.id);
+  assert.match(e.numero!, /^F-\d{4}-\d{4}$/);
+  assert.equal(e.client_fige?.nom, client.nom);
+  await assert.rejects(m.emettreFacture(f.id), /déjà émise/);
+  await assert.rejects(m.enregistrer("factures", { ...e, objet: "autre" }), /ne peut plus/);
+  await assert.rejects(m.supprimer("factures", f.id), /avoir/);
+  await assert.rejects(m.supprimer("clients", client.id), /conservées/);
+  await assert.rejects(m.enregistrer("paiements", { ...paiement, montant: e.total_ttc + 1 }), /dépasse/);
+  await m.enregistrer("paiements", paiement);
+  await assert.rejects(m.enregistrer("paiements", { ...paiement, id: crypto.randomUUID(), montant: e.total_ttc }), /dépasse/);
+});
+test("les numéros se suivent sans trou", async () => {
+  const jour = aujourdhui();
+  const [a, b] = [await m.numeroDevis(jour), await m.numeroDevis(jour)];
+  assert.equal(Number(b.slice(-4)), Number(a.slice(-4)) + 1);
+});
+const demande = { nom: "Test", prenom: "A", telephone: "0600000000", email: "a@exemple.fr", adresse: "1 rue X, 77500 Chelles", type_travaux: "Peinture", surface: "", budget: "", description: "Essai", date_souhaitee: null };
+test("une demande de devis exige un compte client", async () => {
+  await assert.rejects(m.envoyerDemande(demande, []), /Connectez-vous/);
+  await client.inscrire({ prenom: "A", nom: "Test", telephone: "0600000000", email: "Nouveau@exemple.fr", motDePasse: "motdepasse" });
+  await assert.rejects(client.inscrire({ prenom: "B", nom: "Double", telephone: "0600000000", email: "nouveau@exemple.fr", motDePasse: "motdepasse" }), /existe déjà/);
+  const avant = (await m.lister("demandes")).length;
+  await m.envoyerDemande(demande, [new File(["abc"], "plan.pdf", { type: "application/pdf" })]);
+  const d = await m.lister("demandes");
+  assert.equal(d.length, avant + 1);
+  const n = d.find((x) => x.nom === "Test")!;
+  assert.equal(n.statut, "nouvelle");
+  assert.equal(n.email, "nouveau@exemple.fr");
+  assert.equal((await m.lister("clients")).find((c) => c.id === n.client_id)?.ville, "Chelles");
+  assert.equal(await (await m.lireFichier("prive", n.fichiers[0].path)).text(), "abc");
+});
+test("un client ne voit que ses données, sans brouillon ni note interne", async () => {
+  const e = (await client.charger())!;
+  assert.equal(e.visite_vue, false);
+  assert.deepEqual([e.demandes.length, e.devis.length, e.factures.length, e.messages.length], [1, 0, 0, 0]);
+  assert.ok(!("notes" in e.client));
+  const modele = (await m.lister("devis"))[0];
+  await m.enregistrer("devis", { ...modele, id: crypto.randomUUID(), client_id: e.client.id, statut: "brouillon" });
+  assert.equal((await client.charger())!.devis.length, 0);
+  await m.enregistrer("devis", { ...modele, id: crypto.randomUUID(), client_id: e.client.id, statut: "envoye" });
+  assert.equal((await client.charger())!.devis.length, 1);
+  await client.terminerVisite();
+  assert.equal((await client.charger())!.visite_vue, true);
+});
+test("messages et rendez-vous circulent dans les deux sens", async () => {
+  const id = (await client.charger())!.client.id;
+  await client.envoyerMessage("Bonjour", []);
+  const recu = (await m.lister("messages")).find((x) => x.client_id === id)!;
+  const relu = await m.enregistrer("messages", { ...recu, texte: "réécrit", lu_at: new Date().toISOString() });
+  assert.equal(relu.texte, "Bonjour");
+  await m.enregistrer("messages", { ...recu, id: crypto.randomUUID(), auteur: "client", texte: "Réponse", lu_at: null });
+  assert.equal((await client.charger())!.messages.at(-1)!.auteur, "entreprise");
+  await assert.rejects(client.demanderRdv(`${aujourdhui()}T08:00`, `${aujourdhui()}T10:00`, ""), /demain/);
+  const j = ajouterJours(aujourdhui(), 3);
+  await client.demanderRdv(`${j}T08:00`, `${j}T10:00`, "Carrelage");
+  const r = (await m.lister("evenements")).find((x) => x.client_id === id)!;
+  assert.equal(r.statut, "demande");
+  await m.enregistrer("evenements", { ...r, statut: "confirme", notes: "privé" });
+  const vu = (await client.charger())!.rdv[0];
+  assert.equal(vu.statut, "confirme");
+  assert.ok(!("notes" in vu) && !("titre" in vu));
+});
+test("réunir deux fiches garde le compte et l'historique", async () => {
+  const depuis = (await client.charger())!.client.id;
+  const vers = { ...(await m.lister("clients"))[1] };
+  await m.relierCompte(depuis, vers.id);
+  const e = (await client.charger())!;
+  assert.equal(e.client.id, vers.id);
+  assert.equal(e.demandes.length, 1);
+  assert.ok(!(await m.lister("clients")).some((c) => c.id === depuis));
+});

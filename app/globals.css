@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+
+@theme {
+  --font-titre: "Archivo Variable", "Arial Narrow", Arial, sans-serif;
+  --font-sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-nuit-950: #081427;
+  --color-nuit-900: #0c1d38;
+  --color-nuit-800: #142b4f;
+  --color-nuit-700: #1e3d6d;
+  --color-nuit-500: #45618d;
+  --color-nuit-300: #a9b8cf;
+  --color-gris-50: #f5f6f8;
+  --color-gris-100: #eceff3;
+  --color-gris-200: #dce1e8;
+  --color-gris-300: #c2cad5;
+  --color-gris-500: #6a7688;
+  --color-gris-600: #505c6e;
+  --color-gris-700: #384354;
+  --color-orange-50: #fef3eb;
+  --color-orange-100: #fde0cc;
+  --color-orange-400: #f58a48;
+  --color-orange-500: #e8641b;
+  --color-orange-600: #c94f0d;
+  --color-orange-700: #a33e08;
+  --shadow-doux: 0 1px 2px rgb(12 29 56 / 0.05), 0 8px 24px -12px rgb(12 29 56 / 0.16);
+  --shadow-haut: 0 24px 60px -20px rgb(8 20 39 / 0.45);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); color: var(--color-nuit-900); background: #fff; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2, h3, .titre { font-family: var(--font-titre); font-variation-settings: "wdth" 108; font-weight: 700; letter-spacing: -0.018em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, [role="button"], a, summary, label[for], select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-orange-500); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--color-orange-500); color: #fff; }
+}
+
+/* La pente du toit du logo sert de motif sur tout le site. */
+@utility toit { clip-path: polygon(0 18%, 50% 0, 100% 18%, 100% 100%, 0 100%); }
+@utility pente { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4.5vw), 50% 100%, 0 calc(100% - 4.5vw)); }
+@utility chiffres { font-variant-numeric: tabular-nums; }
+@utility cadre { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem;
+  @variant md { padding-inline: 2rem; } }
+
+@layer components {
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold transition duration-200 disabled:opacity-50; }
+  .btn-orange { @apply bg-orange-600 text-white hover:bg-orange-700 active:translate-y-px; }
+  .btn-nuit { @apply bg-nuit-900 text-white hover:bg-nuit-700 active:translate-y-px; }
+  .btn-clair { @apply border border-gris-300 bg-white text-nuit-900 hover:border-nuit-900 hover:bg-gris-50; }
+  .btn-verre { @apply border border-white/50 bg-white/10 text-white backdrop-blur hover:bg-white hover:text-nuit-900; }
+  .btn-rouge { @apply bg-[#b3202f] text-white hover:bg-[#8f1623]; }
+  .btn-petit { @apply min-h-11 px-4 py-2 text-[15px]; }
+  .champ { @apply block w-full min-h-12 rounded-lg border border-gris-300 bg-white px-3.5 py-2.5 text-base text-nuit-900 transition placeholder:text-gris-500 hover:border-gris-500 focus:border-nuit-700 focus:outline-3 focus:outline-orange-500/40 disabled:bg-gris-100 disabled:text-gris-600; }
+  .carte { @apply rounded-xl border border-gris-200 bg-white; }
+}
+
+/* Apparition discrète au défilement, seulement si le navigateur sait le faire. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .monte { animation: monte linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    @keyframes monte { from { opacity: 0.2; transform: translateY(28px); } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Calendrier */
+.fc { --fc-border-color: var(--color-gris-200); --fc-today-bg-color: var(--color-orange-50); --fc-event-border-color: transparent; --fc-now-indicator-color: var(--color-orange-600); font-size: 15px; }
+.fc .fc-col-header-cell-cushion, .fc .fc-daygrid-day-number { padding: 8px; color: var(--color-nuit-900); font-weight: 600; text-decoration: none; }
+.fc .fc-event { cursor: pointer; border-radius: 5px; padding: 1px 4px; font-weight: 600; }
+.fc .fc-daygrid-event { white-space: nowrap; overflow: hidden; }
+.fc .fc-timegrid-slot { height: 2.4em; }
+.fc .fc-list-event td { padding: 12px 10px; }
+.fc .fc-list-day-cushion { background: var(--color-gris-100); }
+.fc .fc-daygrid-more-link { font-weight: 600; color: var(--color-nuit-700); }
+.fc .fc-event.a-confirmer { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgb(255 255 255 / 0.22) 6px 12px); }
