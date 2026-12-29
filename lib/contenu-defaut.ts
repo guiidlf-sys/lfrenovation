@@ -175,13 +175,14 @@ export const REALISATIONS: Realisation[] = [
     description: "Reprise d'un escalier en béton brut : marches et contremarches en carrelage effet marbre blanc, profilés dorés sur les nez de marche, sol assorti et claustra en bois côté séjour.",
     photos: [img("chantier-escalier-4", "Après : l'escalier et son claustra vus du séjour"), img("chantier-escalier-3", "Marches carrelées et profilés dorés"), img("chantier-escalier-2", "Marches et sol en carrelage effet marbre blanc"), img("chantier-escalier-1", "Avant : escalier en béton brut, zone étayée")],
     avant: "/images/chantier-escalier-avant.jpg", apres: "/images/chantier-escalier-apres.jpg" }), ordre: -2 },
-  { ...r(4, { titre: "Placard sur mesure toute la largeur", categorie: "Menuiserie", ville: "", annee: "",
-    description: "Fabrication et pose de rangements du sol au plafond : colonne centrale à portes, caissons hauts et deux niches laissées libres de chaque côté.",
-    photos: [img("chantier-placard-2", "Façades posées sur toute la largeur"), img("chantier-placard-1", "Pendant : montage des caissons")],
-    avant: "/images/chantier-placard-avant.jpg", apres: "/images/chantier-placard-apres.jpg" }), ordre: -1 },
-  { ...r(5, { titre: "Grand sol effet marbre noir", categorie: "Carrelage", ville: "", annee: "",
-    description: "Pose d'un carrelage grand format effet marbre noir dans une vaste pièce ouverte sur le jardin, avec des croisillons autonivelants pour un sol bien plan.",
-    photos: [img("chantier-sol-1", "Pose en cours, croisillons autonivelants en place")], avant: null, apres: null }), ordre: 0 },
+  { ...r(4, { titre: "Chambre avec placard sur mesure", categorie: "Menuiserie", ville: "", annee: "",
+    description: "Rangements sur mesure du sol au plafond : colonne centrale à portes, caissons hauts et deux niches pour les lits. Façades blanches et poignées dorées.",
+    photos: [img("chantier-placard-3", "Après : la chambre aménagée"), img("chantier-placard-2", "Pendant : façades posées, avant finition"), img("chantier-placard-1", "Pendant : montage des caissons")],
+    avant: "/images/chantier-placard-avant.jpg", apres: "/images/chantier-placard-fini.jpg" }), ordre: -1 },
+  { ...r(5, { titre: "Salle de billard, sol effet marbre noir", categorie: "Carrelage", ville: "", annee: "",
+    description: "Aménagement d'une grande pièce ouverte sur le jardin : carrelage grand format effet marbre noir, piliers noirs, murs et plafond peints, spots encastrés.",
+    photos: [img("chantier-sol-2", "Après : la salle de billard et son salon"), img("chantier-sol-1", "Pendant : pose du carrelage grand format")],
+    avant: "/images/chantier-sol-avant.jpg", apres: "/images/chantier-sol-apres.jpg" }), ordre: 0 },
 ];
 
 export const CONTENU_DEFAUT: ContenuSite = {
