@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, FileText, FolderOpen, HardHat, Inbox, LayoutDashboard, LogOut, Menu, MessageCircle, Plus, Receipt, Settings, Smartphone, Users, type LucideIcon } from "lucide-react";
 import { MODE_DEMO } from "@/lib/config";
 import { magasin } from "@/lib/store";
-import { LogoTexte, Marque } from "@/components/ui/logo";
+import { LogoComplet } from "@/components/ui/logo";
 import { useAdresse } from "@/components/ui/photo";
 import { ProProvider, usePro } from "./donnees";
 import { Fenetre, Lien } from "./ui";
@@ -95,7 +95,7 @@ function Coque({ children }: { children: React.ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-nuit-900 p-4 lg:flex">
         <Link href="/" className="mb-6 flex items-center gap-2.5 px-2 pt-2" aria-label="Voir le site public">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {logo ? <img src={logo} alt="" className="h-11 rounded bg-white object-contain p-1" /> : <><Marque clair className="h-9" /><LogoTexte clair nom={parametres.site.nom} /></>}
+          {logo ? <img src={logo} alt="" className="h-11 rounded bg-white object-contain p-1" /> : <LogoComplet clair nom={parametres.site.nom} />}
         </Link>
         <button type="button" onClick={() => setCreer(true)} className="btn mb-5 bg-white text-nuit-900 hover:bg-orange-100"><Plus className="size-5" aria-hidden />Créer</button>
         <nav className="grid gap-1" aria-label="Espace professionnel">{liens()}</nav>

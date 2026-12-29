@@ -6,16 +6,16 @@ import { ArrowLeft } from "lucide-react";
 import { DEMO_EMAIL, DEMO_MOT_DE_PASSE, MODE_DEMO } from "@/lib/config";
 import { magasin } from "@/lib/store";
 import { clientNavigateur } from "@/lib/supabase/client";
-import { LogoTexte, Marque } from "@/components/ui/logo";
+import { LogoComplet, Marque } from "@/components/ui/logo";
 
 function Cadre({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
     <main className="grid min-h-dvh bg-nuit-900 lg:grid-cols-2">
-      <div className="hidden place-items-center p-12 lg:grid"><div className="text-center text-white"><Marque clair className="mx-auto h-44" /><p className="titre mt-10 text-4xl">Vos devis, vos chantiers,<br />votre journée.</p></div></div>
+      <div className="hidden place-items-center p-12 lg:grid"><div className="text-center text-white"><Marque className="mx-auto h-28" /><p className="titre mt-10 text-4xl">Vos devis, vos chantiers,<br />votre journée.</p></div></div>
       <div className="grid place-items-center bg-white p-6 lg:rounded-l-3xl">
         <div className="w-full max-w-md">
           <Link href="/" className="mb-8 inline-flex min-h-11 items-center gap-2 font-semibold text-gris-600 hover:text-nuit-900"><ArrowLeft className="size-5" aria-hidden />Retour au site</Link>
-          <div className="mb-6 flex items-center gap-3 lg:hidden"><Marque className="h-10" /><LogoTexte nom="Rénovation LF" /></div>
+          <div className="mb-6 lg:hidden"><LogoComplet nom="Rénovation LF" /></div>
           <h1 className="text-4xl">{titre}</h1>
           {children}
         </div>

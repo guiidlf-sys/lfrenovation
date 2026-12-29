@@ -163,7 +163,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
         <Contexte.Provider value={valeur}>{children}</Contexte.Provider>
       ) : (
         <div className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center">
-          <Marque className={`h-16 ${erreur ? "" : "animate-pulse"}`} />
+          <Marque className={`h-12 ${erreur ? "" : "animate-pulse"}`} />
           {erreur ? (<><p role="alert" className="text-lg font-semibold">{erreur}</p><button className="btn btn-orange" onClick={() => void charger()}>Réessayer</button></>) : <p role="status">Chargement de vos données…</p>}
         </div>
       )}

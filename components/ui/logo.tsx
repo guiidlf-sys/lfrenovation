@@ -1,22 +1,25 @@
-/** Marque LF : le toit abrite les deux initiales, dont les montants forment les murs de la maison. */
-export function Marque({ clair = false, className = "" }: { clair?: boolean; className?: string }) {
-  const encre = clair ? "#ffffff" : "#0c1d38";
+/** Logo de la carte de visite : le toit orange, suivi de trois pans gris. */
+export const PANS: [string, string][] = [
+  ["37.8,0 0,49.2 17.3,49.2 37.8,23 58,49.2 75.6,49.2", "#e87048"],
+  ["42.8,0 72.8,0 109.3,49.2 79.8,49.2", "#828384"],
+  ["76.3,0 106.3,0 143.3,49.2 113.3,49.2", "#a7a9ac"],
+  ["109.8,0 139.8,0 177.1,49.2 147.3,49.2", "#d1d3d4"],
+];
+
+export function Marque({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 60" className={className} aria-hidden="true" fill="none">
-      <path d="M46 10.5V4h6.5v11.8" stroke={encre} strokeWidth="5" />
-      <path d="M3 29 32 6l29 23" stroke="#e8641b" strokeWidth="7" strokeLinejoin="miter" />
-      <path d="M13.5 30v24.5H31" stroke={encre} strokeWidth="7" />
-      <path d="M38.5 58V33.5H54M38.5 45H51" stroke={encre} strokeWidth="7" />
+    <svg viewBox="0 0 177.1 49.2" className={className} aria-hidden="true">
+      {PANS.map(([points, fill]) => <polygon key={fill} points={points} fill={fill} />)}
     </svg>
   );
 }
 
-export function LogoTexte({ nom, clair = false }: { nom: string; clair?: boolean }) {
-  const [, reste, lf] = nom.match(/^(.*?)(LF)$/) ?? [null, nom, ""];
+/** Logo et nom, l'un au-dessus de l'autre comme sur la carte. */
+export function LogoComplet({ nom, clair = false }: { nom: string; clair?: boolean }) {
   return (
-    <span className={`titre text-[1.35rem] leading-none ${clair ? "text-white" : "text-nuit-900"}`}>
-      <span className="font-medium">{reste}</span>
-      {lf}
+    <span className="grid justify-items-start gap-1.5">
+      <Marque className="h-6 w-auto" />
+      <span className={`titre text-[1.15rem] leading-none whitespace-nowrap ${clair ? "text-white" : "text-nuit-900"}`}>{nom}</span>
     </span>
   );
 }

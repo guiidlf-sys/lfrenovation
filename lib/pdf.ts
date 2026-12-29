@@ -1,3 +1,4 @@
+import { PANS } from "@/components/ui/logo";
 import type { Client, ClientFige, Devis, Facture, Paiement } from "./types";
 import type { Parametres } from "./store";
 import { calculerTotaux, ligneHT, resteAPayer, totalPaye } from "./calculs";
@@ -55,20 +56,14 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
     const h = Math.min(20, 55 / image.ratio);
     pdf.addImage(image.url, "PNG", M, 13, h * image.ratio, h);
   } else {
-    const k = 0.26;
-    const trace = (pts: [number, number][], ep: number, c: [number, number, number]) => {
-      pdf.setDrawColor(...c).setLineWidth(ep * k);
-      for (let i = 1; i < pts.length; i++) pdf.line(M + pts[i - 1][0] * k, 13 + pts[i - 1][1] * k, M + pts[i][0] * k, 13 + pts[i][1] * k);
-    };
-    pdf.setLineCap("square").setLineJoin("miter");
-    trace([[46, 10.5], [46, 4], [52.5, 4], [52.5, 13]], 5, NUIT);
-    trace([[13.5, 32], [13.5, 54.5], [29, 54.5]], 7, NUIT);
-    trace([[38.5, 55], [38.5, 33.5], [52, 33.5]], 7, NUIT);
-    trace([[38.5, 45], [49, 45]], 7, NUIT);
-    trace([[5, 27.5], [32, 6], [59, 27.5]], 7, ORANGE);
-    pdf.setLineCap("butt");
+    const k = 0.21;
+    for (const [points, couleur] of PANS) {
+      const pts = points.split(" ").map((c) => c.split(",").map((n) => Number(n) * k));
+      const cotes = pts.slice(1).map(([x, y], i) => [x - pts[i][0], y - pts[i][1]]);
+      pdf.setFillColor(couleur).lines(cotes, M + pts[0][0], 12 + pts[0][1], [1, 1], "F", true);
+    }
     police(17, true);
-    pdf.text(net(site.nom), M + 21, 24);
+    pdf.text(net(site.nom), M, 30.5);
   }
   let y = 39;
   police(9, false, GRIS);

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Lock, Mail, MapPin, Menu, Phone, UserRound, X } from "lucide-react";
 import { MODE_DEMO } from "@/lib/config";
 import { telLien } from "@/lib/format";
-import { LogoTexte, Marque } from "@/components/ui/logo";
+import { LogoComplet } from "@/components/ui/logo";
 import { useAdresse } from "@/components/ui/photo";
 import { useSession } from "@/components/client/compte";
 import { useContenu } from "./contenu";
@@ -26,12 +26,7 @@ export function Logo({ clair = false }: { clair?: boolean }) {
       // eslint-disable-next-line @next/next/no-img-element
       <img src={perso} alt={p.nom} className={`h-11 w-auto max-w-44 object-contain ${clair ? "rounded bg-white p-1" : ""}`} />
     ) : <span className="h-11" />;
-  return (
-    <span className="flex items-center gap-2.5">
-      <Marque clair={clair} className="h-10 w-auto" />
-      <LogoTexte nom={p.nom} clair={clair} />
-    </span>
-  );
+  return <LogoComplet nom={p.nom} clair={clair} />;
 }
 
 function Entete() {

@@ -1,4 +1,5 @@
 "use client";
+import { PANS } from "@/components/ui/logo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, Check, Download, FileText, MessageCircle, Pause, Play, RotateCcw, SkipForward, X } from "lucide-react";
 import { fichierPublic } from "@/lib/config";
@@ -33,15 +34,13 @@ const Feuille = ({ titre, children }: { titre: string; children: React.ReactNode
 );
 
 function Bienvenue({ t, nom }: P) {
-  const trait = (a: number, d = 0.9) => ({ pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - mv(t, a, d) });
   return (
     <div className="absolute inset-0 grid place-content-center justify-items-center">
-      <svg viewBox="0 0 64 60" className="h-44" fill="none">
-        <path d="M46 10.5V4h6.5v11.8" stroke="#fff" strokeWidth="5" {...trait(1.7, 0.5)} />
-        <path d="M13.5 30v24.5H31" stroke="#fff" strokeWidth="7" {...trait(0.9)} />
-        <path d="M38.5 58V33.5H54" stroke="#fff" strokeWidth="7" {...trait(1.1)} />
-        <path d="M38.5 45H51" stroke="#fff" strokeWidth="7" {...trait(1.6, 0.4)} />
-        <path d="M3 29 32 6l29 23" stroke="#e8641b" strokeWidth="7" {...trait(0.2)} />
+      <svg viewBox="0 0 177.1 49.2" className="w-68 overflow-visible">
+        {PANS.map(([points, fill], i) => {
+          const v = mv(t, 0.2 + i * 0.4, 0.7);
+          return <polygon key={fill} points={points} fill={fill} style={{ opacity: v, transform: `translate(${(1 - v) * (i ? -22 : 0)}px, ${(1 - v) * (i ? -29 : 18)}px)` }} />;
+        })}
       </svg>
       <Entre t={t} a={2.1} className="titre mt-7 text-3xl text-white">{nom}</Entre>
     </div>

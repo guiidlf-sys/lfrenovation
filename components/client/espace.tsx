@@ -203,7 +203,7 @@ export function PageEspace() {
     }
   };
   if (!e)
-    return <div className="grid min-h-[60vh] place-content-center justify-items-center gap-4 p-6 text-center"><Marque className={`h-16 ${erreur ? "" : "animate-pulse"}`} />{erreur ? <><p role="alert" className="text-lg font-semibold">{erreur}</p><button className="btn btn-orange" onClick={() => void relire().catch(() => undefined)}>Réessayer</button></> : <p role="status">Ouverture de votre espace…</p>}</div>;
+    return <div className="grid min-h-[60vh] place-content-center justify-items-center gap-4 p-6 text-center"><Marque className={`h-12 ${erreur ? "" : "animate-pulse"}`} />{erreur ? <><p role="alert" className="text-lg font-semibold">{erreur}</p><button className="btn btn-orange" onClick={() => void relire().catch(() => undefined)}>Réessayer</button></> : <p role="status">Ouverture de votre espace…</p>}</div>;
 
   const fermerVisite = () => { setVisite(false); if (!e.visite_vue) void agir(() => espace.terminerVisite(), ""); };
   const prochain = e.rdv.find((r) => r.fin.slice(0, 10) >= aujourdhui() && r.statut === "confirme");
