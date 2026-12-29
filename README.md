@@ -50,4 +50,4 @@ La vidéo est dessinée par le site (`components/client/visite.tsx`) : textes, d
 
 ## Photos
 
-Les photos sont des illustrations sous licence CC BY 2.0. Les auteurs sont cités sur la page « Crédits photos » : gardez cette page tant que ces photos sont utilisées.
+Les photos `chantier-*` montrent un vrai chantier de l'entreprise. Les autres sont des illustrations sous licence CC BY 2.0. Les auteurs sont cités sur la page « Crédits photos » : gardez cette page tant que ces photos sont utilisées.
