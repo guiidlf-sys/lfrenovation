@@ -49,3 +49,8 @@ test("les états suivent les dates et les paiements", () => {
 test("le CSV s'ouvre dans Excel sans exécuter de formule", () => {
   assert.equal(csv(["A"], [["=1+1"], [1234.5], ['a;"b"']]), "\ufeffA\r\n'=1+1\r\n1234,5\r\n\"a;\"\"b\"\"\"");
 });
+
+test("salutation selon l'heure", async () => {
+  const { salut } = await import("../lib/format");
+  assert.deepEqual([3, 8, 11, 12, 17, 18, 23].map(salut), ["Bonsoir", "Bonjour", "Bonjour", "Bon après-midi", "Bon après-midi", "Bonsoir", "Bonsoir"]);
+});

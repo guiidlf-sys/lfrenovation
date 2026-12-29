@@ -1,7 +1,7 @@
 import type { EspaceClient, Facture, FichierJoint, NomTable, ParametresFacturation, ParametresSite, Tables } from "../types";
 
 export type Seau = "prive" | "public";
-export type Session = { email: string; nom: string } | null;
+export type Session = { email: string; prenom: string } | null;
 export type Parametres = { site: ParametresSite; facturation: ParametresFacturation };
 export type Inscription = { prenom: string; nom: string; telephone: string; email: string; motDePasse: string };
 export type NouvelleDemande = Omit<Tables["demandes"], "id" | "fichiers" | "statut" | "client_id" | "created_at"> & {
