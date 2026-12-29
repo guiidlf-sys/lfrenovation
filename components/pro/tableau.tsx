@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowRight, CalendarDays, Phone } from "lucide-react";
 import { avancement, estDue, etatFacture, resteAPayer, statutDevis } from "@/lib/calculs";
-import { ajouterJours, aujourdhui, dateFr, dateLongue, euros, eurosRond, heureFr, nomClient, salut, telLien } from "@/lib/format";
+import { ajouterJours, aujourdhui, dateFr, dateLongue, euros, eurosRond, heureFr, nomClient, telLien } from "@/lib/format";
 import { TYPES_EVENEMENT } from "@/lib/libelles";
 import { usePro } from "./donnees";
 import { Bloc, Choix, Etiquette, Lien, Tete } from "./ui";
@@ -66,7 +66,7 @@ function Graphique() {
 }
 
 export function TableauDeBord() {
-  const { db, session } = usePro();
+  const { db } = usePro();
   const jour = aujourdhui();
   const s = useMemo(() => {
     const par = (x: string[]) => db.devis.filter((d) => x.includes(statutDevis(d)));
@@ -102,7 +102,7 @@ export function TableauDeBord() {
   const somme = (l: { total_ttc: number }[]) => l.reduce((t, d) => t + d.total_ttc, 0);
   return (
     <>
-      <Tete titre={`${salut(heure)}${session.prenom ? ` ${session.prenom}` : ""}`} />
+      <Tete titre={heure < 18 ? "Bonjour" : "Bonsoir"} />
       {aFaire.length > 0 ? (
         <ul className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-3">
           {aFaire.map((a) => (

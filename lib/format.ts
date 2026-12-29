@@ -61,9 +61,3 @@ export const nomFichierSur = (nom: string) => {
 };
 
 export const telLien = (t: string) => `tel:${t.replace(/[^\d+]/g, "")}`;
-
-/** Salutation selon l'heure : bonjour le matin, bon après-midi dès midi, bonsoir à partir de 18 h et la nuit. */
-export const salut = (heure: number) => (heure < 5 || heure >= 18 ? "Bonsoir" : heure < 12 ? "Bonjour" : "Bon après-midi");
-
-/** Prénom du dirigeant (Paramètres, « Dirigeant »), ou nom de l'entreprise s'il n'est pas renseigné. */
-export const interlocuteur = (s: { nom: string; legal: { responsable: string } }) => s.legal.responsable.trim().split(/\s+/)[0] || s.nom;

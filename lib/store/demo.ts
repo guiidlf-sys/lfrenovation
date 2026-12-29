@@ -90,7 +90,7 @@ const signaler = (t: NomTable | "parametres") => canal?.postMessage(t);
 export const magasinDemo: Magasin = {
   demo: true,
   async session() {
-    return (await charger()).connecte ? { email: DEMO_EMAIL, prenom: "Camille" } : null;
+    return (await charger()).connecte ? { email: DEMO_EMAIL, nom: "Démonstration" } : null;
   },
   async connexion(email, motDePasse) {
     const e = await charger();

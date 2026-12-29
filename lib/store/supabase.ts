@@ -25,7 +25,7 @@ export const magasinSupabase: Magasin = {
   demo: false,
   async session() {
     const { data } = await sb().auth.getUser();
-    return data.user ? { email: data.user.email ?? "", prenom: String(data.user.user_metadata?.prenom ?? "").trim() } : null;
+    return data.user ? { email: data.user.email ?? "", nom: "" } : null;
   },
   async connexion(email, password) {
     const { error } = await sb().auth.signInWithPassword({ email: email.trim(), password });
