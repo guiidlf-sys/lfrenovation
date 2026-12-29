@@ -31,7 +31,7 @@ La commande affiche un mot de passe provisoire, à changer dans **Paramètres > 
 
 1. Envoyez le projet dans un dépôt GitHub **privé**. `.env.local` n'est jamais envoyé.
 2. Sur [vercel.com](https://vercel.com), **Add New > Project**, puis choisissez le dépôt.
-3. Dans **Environment Variables**, ajoutez les quatre variables de `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` est secrète. `NEXT_PUBLIC_SITE_URL` est l'adresse finale, par exemple `https://votre-domaine.fr`.
+3. Dans **Environment Variables**, ajoutez les quatre variables de `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` est secrète. `NEXT_PUBLIC_SITE_URL` est l'adresse finale, par exemple `https://votre-domaine.fr` ; sans elle, le site utilise l'adresse donnée par Vercel.
 4. **Deploy**. Ajoutez ensuite votre nom de domaine dans **Settings > Domains**.
 
 Après un changement de variable, relancez un déploiement.

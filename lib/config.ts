@@ -2,7 +2,9 @@
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_CLE = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 export const MODE_DEMO = !SUPABASE_URL || !SUPABASE_CLE;
-export const URL_SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+// Sans adresse indiquée, on prend celle que Vercel attribue au projet.
+const vercel = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+export const URL_SITE = (process.env.NEXT_PUBLIC_SITE_URL || (vercel ? `https://${vercel}` : "http://localhost:3000")).replace(/\/$/, "");
 
 export const DEMO_EMAIL = "demo@exemple.fr";
 /** Client fictif dont l'espace est déjà rempli. */
