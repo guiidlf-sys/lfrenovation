@@ -55,11 +55,11 @@ export function useActions() {
     },
     nouveauDevis: (plus: Partial<Devis> = {}): Devis => ({
       id: crypto.randomUUID(), numero: null, source: "cree", fichier: null, client_id: null, chantier_id: null, objet: "", adresse_chantier: "", date_emission: aujourdhui(),
-      date_validite: ajouterJours(aujourdhui(), reg.validite_devis_jours), date_travaux: null, duree_travaux: "", date_reponse: null, statut: "brouillon", lignes: [ligneVide(reg.regime_tva === "franchise" ? 0 : reg.tva_defaut)],
+      date_validite: ajouterJours(aujourdhui(), reg.validite_devis_jours), date_travaux: null, duree_travaux: "", date_reponse: null, statut: "brouillon", lignes: [ligneVide(reg.regime_tva === "normal" ? reg.tva_defaut : 0)],
       total_ht: 0, total_tva: 0, total_ttc: 0, notes: "", conditions: reg.conditions_devis, created_at: new Date().toISOString(), ...plus }),
     nouvelleFacture: (plus: Partial<Facture> = {}): Facture => ({
       id: crypto.randomUUID(), numero: null, type: "facture", client_id: null, devis_id: null, chantier_id: null, avoir_de: null, objet: "", adresse_chantier: "", date_emission: aujourdhui(), date_echeance: ajouterJours(aujourdhui(), reg.echeance_jours),
-      date_prestation: null, statut: "brouillon", lignes: [ligneVide(reg.regime_tva === "franchise" ? 0 : reg.tva_defaut)], total_ht: 0, total_tva: 0, total_ttc: 0, notes: "", conditions: reg.conditions_facture, client_fige: null, derniere_relance: null, created_at: new Date().toISOString(), ...plus }),
+      date_prestation: null, statut: "brouillon", lignes: [ligneVide(reg.regime_tva === "normal" ? reg.tva_defaut : 0)], total_ht: 0, total_tva: 0, total_ttc: 0, notes: "", conditions: reg.conditions_facture, client_fige: null, derniere_relance: null, created_at: new Date().toISOString(), ...plus }),
     async dupliquerDevis(d: Devis) {
       return essayer(async () => {
         const numero = await magasin.numeroDevis(aujourdhui());

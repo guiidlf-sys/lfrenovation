@@ -237,7 +237,6 @@ export function PageContact() {
   );
 }
 
-const Vide = () => <mark className="rounded bg-orange-100 px-1.5 text-nuit-900">À compléter</mark>;
 const Prose = ({ children }: { children: React.ReactNode }) => (
   <div className="cadre py-14"><div className="max-w-3xl space-y-4 text-lg text-gris-700 [&_a]:text-orange-700 [&_a]:underline [&_h2]:pt-8 [&_h2]:text-2xl [&_h2]:text-nuit-900 [&_li]:ml-5 [&_li]:list-disc">{children}</div></div>
 );
@@ -255,10 +254,10 @@ export function PageMentions() {
       <TetePage titre="Mentions légales" />
       <Prose>
         <dl className="divide-y divide-gris-200 border-y border-gris-200">
-          {lignes.map(([t, v]) => <div key={t} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[16rem_1fr]"><dt className="font-semibold text-nuit-900">{t}</dt><dd>{v || <Vide />}</dd></div>)}
+          {lignes.filter(([, v]) => v).map(([t, v]) => <div key={t} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[16rem_1fr]"><dt className="font-semibold text-nuit-900">{t}</dt><dd>{v}</dd></div>)}
         </dl>
         <h2>Litiges et médiation</h2>
-        <p>En cas de désaccord, contactez-nous d&apos;abord par écrit. Si aucune solution n&apos;est trouvée, tout client particulier peut saisir gratuitement le médiateur de la consommation indiqué ci-dessus.</p>
+        <p>En cas de désaccord, contactez-nous d&apos;abord par écrit. {l.mediateur && <>Si aucune solution n&apos;est trouvée, tout client particulier peut saisir gratuitement le médiateur de la consommation indiqué ci-dessus.</>}</p>
         <h2>Photos et contenus</h2>
         <p>Les textes, le logo et la mise en page appartiennent à {p.nom}. Les photos d&apos;illustration sont créditées sur la page <Link href="/credits-photos">Crédits photos</Link>.</p>
       </Prose>

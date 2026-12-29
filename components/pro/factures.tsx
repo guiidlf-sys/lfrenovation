@@ -90,7 +90,7 @@ function BrouillonFacture({ initial, creer }: { initial?: Facture; creer: () => 
     return r;
   };
   const l = parametres.site.legal;
-  const manque = [!l.siret && "SIRET", !parametres.site.adresse && "adresse de l'entreprise", !l.forme_juridique && "forme juridique", !l.assureur && "assurance décennale"].filter(Boolean);
+  const manque = [!l.siret && "SIRET", !parametres.site.adresse && "adresse de l'entreprise", !l.forme_juridique && "forme juridique", !l.assureur && "assurance décennale", parametres.facturation.regime_tva === "attente" && "régime de TVA"].filter(Boolean);
   const emettre = async () => {
     if (!f.client_id) return dire("Choisissez un client avant d'émettre la facture.", true);
     if (f.lignes.some((x) => !x.designation.trim())) return dire("Une ligne n'a pas de description.", true);

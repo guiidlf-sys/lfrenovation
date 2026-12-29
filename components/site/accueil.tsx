@@ -71,7 +71,7 @@ function Metiers() {
   return (
     <section className="cadre py-20 md:py-28" aria-labelledby="metiers">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <h2 id="metiers" className="max-w-2xl text-3xl leading-tight md:text-5xl">Tous les corps de métier, une seule équipe à appeler</h2>
+        <h2 id="metiers" className="max-w-2xl text-3xl leading-tight md:text-5xl">Tous corps d&apos;état, une seule équipe à appeler</h2>
         <LienFleche href="/prestations">Voir toutes les prestations</LienFleche>
       </div>
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.05fr_1fr]">

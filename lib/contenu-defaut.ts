@@ -9,12 +9,12 @@ export const EMAIL_PROVISOIRE = "contact@exemple.fr";
 
 export const PARAMETRES_SITE: ParametresSite = {
   nom: "Rénovation LF",
-  slogan: "Bâtiment et rénovation à Chelles",
+  slogan: "Rénovation tous corps d'état à Chelles",
   titre_accueil: "Votre maison mérite des travaux bien faits.",
   texte_accueil:
     "Rénovation complète, cuisine, salle de bains, façade : Rénovation LF prend en charge vos travaux à Chelles et dans toute l'Île-de-France, du premier rendez-vous à la remise des clés.",
   presentation:
-    "Rénovation LF est une entreprise familiale installée à Chelles, en Seine-et-Marne. Vous avez un seul interlocuteur pour tous les corps de métier : il visite, il chiffre, il suit le chantier et il en répond.",
+    "Rénovation LF est une entreprise familiale installée à Chelles, en Seine-et-Marne. Vous avez un seul interlocuteur pour tous les corps d'état : il visite, il chiffre, il suit le chantier et il en répond.",
   a_propos:
     "Rénovation LF est une affaire de famille. Nous rénovons des maisons et des appartements avec une idée simple : travailler chez vous comme nous le ferions chez nous. Cela veut dire arriver à l'heure, protéger ce qui doit l'être, expliquer ce que l'on fait et laisser un lieu propre.",
   savoir_faire:

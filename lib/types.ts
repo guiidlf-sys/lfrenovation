@@ -270,7 +270,8 @@ export type ParametresFacturation = {
   prefixe_facture: string;
   validite_devis_jours: number;
   echeance_jours: number;
-  regime_tva: "normal" | "franchise";
+  /** « attente » : régime pas encore connu. Aucune TVA ni mention de franchise n'apparaît. */
+  regime_tva: "normal" | "franchise" | "attente";
   tva_defaut: number;
   acompte_defaut: number;
   iban: string;

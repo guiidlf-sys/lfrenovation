@@ -197,7 +197,7 @@ function Facturation() {
     <div className="space-y-6">
       <Bloc titre="Numérotation et délais"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{prefixe("prefixe_devis", "Préfixe des devis")}{prefixe("prefixe_facture", "Préfixe des factures")}{nb("validite_devis_jours", "Validité d'un devis (jours)")}{nb("echeance_jours", "Délai de paiement (jours)")}{nb("acompte_defaut", "Acompte habituel", "%")}</div></Bloc>
       <Bloc titre="TVA"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Champ label="Régime"><Choix valeur={v.regime_tva} onValeur={(x) => setV((s) => ({ ...s, regime_tva: x as "normal" | "franchise" }))} options={[["normal", "TVA facturée au client"], ["franchise", "Franchise en base (pas de TVA)"]]} /></Champ>
+        <Champ label="Régime"><Choix valeur={v.regime_tva} onValeur={(x) => setV((s) => ({ ...s, regime_tva: x as typeof v.regime_tva }))} options={[["attente", "À préciser (aucune TVA affichée)"], ["normal", "TVA facturée au client"], ["franchise", "Franchise en base (pas de TVA)"]]} /></Champ>
         {v.regime_tva === "normal" && <Champ label="Taux proposé par défaut"><Choix valeur={String(v.tva_defaut)} onValeur={(x) => setV((s) => ({ ...s, tva_defaut: Number(x) }))} options={TAUX_TVA.map((t) => [String(t), `${String(t).replace(".", ",")} %`] as const)} /></Champ>}
       </div></Bloc>
       <Bloc titre="Coordonnées bancaires"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{champ("iban", "IBAN", { aide: "Affiché uniquement sur les factures." })}{champ("bic", "BIC")}</div></Bloc>
@@ -212,7 +212,7 @@ function AVerifier() {
   const l = site.legal;
   const points: [boolean, string, string][] = [
     [site.telephone !== TELEPHONE_PROVISOIRE && !!site.telephone, "Téléphone réel", "entreprise"], [site.email !== EMAIL_PROVISOIRE && !!site.email, "E-mail réel", "entreprise"], [!!site.adresse, "Adresse de l'entreprise", "entreprise"],
-    [!!l.siret, "SIRET", "entreprise"], [!!l.forme_juridique, "Forme juridique", "entreprise"], [!!l.immatriculation, "Immatriculation", "entreprise"], [f.regime_tva === "franchise" || !!l.tva_intra, "Numéro de TVA", "entreprise"],
+    [!!l.siret, "SIRET", "entreprise"], [!!l.forme_juridique, "Forme juridique", "entreprise"], [!!l.immatriculation, "Immatriculation", "entreprise"], [f.regime_tva !== "attente", "Régime de TVA", "facturation"], [f.regime_tva !== "normal" || !!l.tva_intra, "Numéro de TVA", "entreprise"],
     [!!l.assureur && !!l.assurance_police && !!l.assurance_zone, "Assurance décennale (assureur, contrat, zone)", "entreprise"], [!!l.mediateur, "Médiateur de la consommation", "entreprise"], [!!l.responsable && !!l.hebergeur, "Dirigeant et hébergeur (mentions légales)", "entreprise"],
     [!!f.iban, "IBAN pour les virements", "facturation"], [!db.realisations.some((r) => r.illustratif && r.publie), "Exemples remplacés par de vrais chantiers", "realisations"],
   ];

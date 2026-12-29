@@ -38,7 +38,10 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   const fact = e.genre === "facture" ? e.doc : null;
   const titre = devis ? "Devis" : TYPES_FACTURE[fact!.type];
   const numero = d.numero ?? "Brouillon";
-  const franchise = facturation.regime_tva === "franchise";
+  // Un document qui contient déjà de la TVA continue de la montrer : ses totaux doivent rester justes.
+  const regime = d.lignes.some((l) => l.tva > 0) ? "normal" : facturation.regime_tva;
+  const franchise = regime === "franchise";
+  const sansTva = regime !== "normal";
   pdf.setProperties({ title: net(`${titre} ${numero}`), author: net(site.nom), subject: net(d.objet) });
 
   const police = (taille: number, gras = false, couleur = NUIT) => {
@@ -110,14 +113,14 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   autoTable(pdf, {
     startY: y,
     margin: { left: M, right: M, top: 20, bottom: 26 },
-    head: [["Désignation", "Qté", "Unité", "Prix HT", ...(franchise ? [] : ["TVA"]), "Total HT"]],
+    head: [["Désignation", "Qté", "Unité", "Prix HT", ...(sansTva ? [] : ["TVA"]), "Total HT"]],
     body: d.lignes.map((l) =>
       l.type === "titre"
-        ? [{ content: net(l.designation), colSpan: franchise ? 5 : 6, styles: { fontStyle: "bold" as const, fillColor: [236, 239, 243] as [number, number, number] } }]
-        : [net(l.designation), nombre(l.quantite).replace(/\s/g, " "), l.unite, eur(l.prix), ...(franchise ? [] : [`${String(l.tva).replace(".", ",")} %`]), eur(ligneHT(l))]),
+        ? [{ content: net(l.designation), colSpan: sansTva ? 5 : 6, styles: { fontStyle: "bold" as const, fillColor: [236, 239, 243] as [number, number, number] } }]
+        : [net(l.designation), nombre(l.quantite).replace(/\s/g, " "), l.unite, eur(l.prix), ...(sansTva ? [] : [`${String(l.tva).replace(".", ",")} %`]), eur(ligneHT(l))]),
     styles: { font: "helvetica", fontSize: 9.5, textColor: NUIT, cellPadding: { vertical: 2.3, horizontal: 2 }, lineColor: [220, 225, 232], lineWidth: { bottom: 0.2 } },
     headStyles: { fillColor: NUIT, textColor: 255, fontStyle: "bold", lineWidth: 0 },
-    columnStyles: { 1: { halign: "right", cellWidth: 16 }, 2: { cellWidth: 17 }, 3: { halign: "right", cellWidth: 27 }, ...(franchise ? { 4: { halign: "right", cellWidth: 28 } } : { 4: { halign: "right", cellWidth: 15 }, 5: { halign: "right", cellWidth: 27 } }) },
+    columnStyles: { 1: { halign: "right", cellWidth: 16 }, 2: { cellWidth: 17 }, 3: { halign: "right", cellWidth: 27 }, ...(sansTva ? { 4: { halign: "right", cellWidth: 28 } } : { 4: { halign: "right", cellWidth: 15 }, 5: { halign: "right", cellWidth: 27 } }) },
     didParseCell: (x) => { if (x.section === "head" && x.column.index && x.column.index !== 2) x.cell.styles.halign = "right"; },
     theme: "plain",
     rowPageBreak: "avoid",
@@ -128,8 +131,8 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   // Totaux
   const t = calculerTotaux(d.lignes);
   const tot: [string, string, boolean?][] = [["Total HT", eur(t.total_ht)]];
-  if (!franchise) for (const x of t.parTaux) tot.push([`TVA ${String(x.taux).replace(".", ",")} % sur ${eur(x.base)}`, eur(x.montant)]);
-  tot.push([franchise ? "Total à payer" : "Total TTC", eur(t.total_ttc), true]);
+  if (!sansTva) for (const x of t.parTaux) tot.push([`TVA ${String(x.taux).replace(".", ",")} % sur ${eur(x.base)}`, eur(x.montant)]);
+  tot.push([regime === "attente" ? "Total hors taxes" : franchise ? "Total à payer" : "Total TTC", eur(t.total_ttc), true]);
   if (e.genre === "facture" && e.doc.type !== "avoir") {
     const paye = totalPaye(e.paiements, e.doc.id);
     if (paye) tot.push(["Déjà réglé", eur(-paye)], ["Reste à payer", eur(resteAPayer(e.doc, e.paiements)), true]);
@@ -157,11 +160,12 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
     for (const x of l) { place(4); pdf.text(x, M, y); y += 4; }
     y += 3;
   };
-  const reduit = !franchise && d.lignes.some((l) => l.type === "ligne" && l.tva > 0 && l.tva < 20);
+  const reduit = !sansTva && d.lignes.some((l) => l.type === "ligne" && l.tva > 0 && l.tva < 20);
   const L = site.legal;
   para("Notes", d.notes);
   para("Conditions", d.conditions);
   if (franchise) para("TVA", "TVA non applicable, article 293 B du Code général des impôts.");
+  if (regime === "attente") para("TVA", "Montants hors taxes. Régime de TVA à préciser avant signature.");
   if (reduit && fact?.type !== "avoir") para("TVA à taux réduit", facturation.mention_tva_reduite);
   if (devis) para("Gestion des déchets", facturation.gestion_dechets);
   if (fact && fact.type !== "avoir") {

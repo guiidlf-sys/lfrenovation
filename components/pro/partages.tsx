@@ -73,8 +73,10 @@ export function ChoixChantier({ valeur, onValeur, clientId }: { valeur: string |
 /* ------------------------------------------------------------- Lignes de devis et de facture */
 export function EditeurLignes({ lignes, onLignes, lecture = false }: { lignes: LigneDocument[]; onLignes: (l: LigneDocument[]) => void; lecture?: boolean }) {
   const { parametres: { facturation: f } } = usePro();
-  const franchise = f.regime_tva === "franchise";
-  const tva = franchise ? 0 : f.tva_defaut;
+  const tva = f.regime_tva === "normal" ? f.tva_defaut : 0;
+  // Un document qui contient déjà de la TVA continue de la montrer : ses totaux doivent rester justes.
+  const regime = lignes.some((l) => l.tva > 0) ? "normal" : f.regime_tva;
+  const sansTva = regime !== "normal";
   const maj = (id: string, x: Partial<LigneDocument>) => onLignes(lignes.map((l) => (l.id === id ? { ...l, ...x } : l)));
   const bouger = (i: number, d: number) => {
     const l = [...lignes];
@@ -89,12 +91,12 @@ export function EditeurLignes({ lignes, onLignes, lecture = false }: { lignes: L
           {lignes.map((l) => l.type === "titre" ? <li key={l.id} className="titre bg-gris-50 px-2 py-2.5">{l.designation}</li> : (
             <li key={l.id} className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 px-2 py-3">
               <span className="min-w-0 whitespace-pre-line">{l.designation}</span>
-              <span className="chiffres row-start-2 text-[15px] text-gris-600">{String(l.quantite).replace(".", ",")} {l.unite} × {euros(l.prix)}{!franchise && `, TVA ${String(l.tva).replace(".", ",")} %`}</span>
+              <span className="chiffres row-start-2 text-[15px] text-gris-600">{String(l.quantite).replace(".", ",")} {l.unite} × {euros(l.prix)}{!sansTva && `, TVA ${String(l.tva).replace(".", ",")} %`}</span>
               <span className="chiffres w-28 text-right font-semibold">{euros(ligneHT(l))}</span>
             </li>
           ))}
         </ul>
-        <Totaux t={t} franchise={franchise} />
+        <Totaux t={t} regime={regime} />
       </>
     );
   const bouton = "grid size-11 place-items-center rounded-lg text-gris-600 hover:bg-gris-100 hover:text-nuit-900 disabled:opacity-30";
@@ -111,7 +113,7 @@ export function EditeurLignes({ lignes, onLignes, lecture = false }: { lignes: L
                 <Champ label="Quantité" className="md:col-span-3"><Nombre decimales={3} valeur={l.quantite} onValeur={(v) => maj(l.id, { quantite: v })} /></Champ>
                 <Champ label="Unité" className="md:col-span-3"><Choix valeur={l.unite} onValeur={(v) => maj(l.id, { unite: v })} options={[...new Set([...UNITES, l.unite])].map((u) => [u, u] as const)} /></Champ>
                 <Champ label="Prix HT" className="md:col-span-3"><Nombre suffixe="€" valeur={l.prix} onValeur={(v) => maj(l.id, { prix: v })} /></Champ>
-                {!franchise && <Champ label="TVA" className="md:col-span-3"><Choix valeur={String(l.tva)} onValeur={(v) => maj(l.id, { tva: Number(v) })} options={[...new Set([...TAUX_TVA, l.tva])].map((x) => [String(x), `${String(x).replace(".", ",")} %`] as const)} /></Champ>}
+                {!sansTva && <Champ label="TVA" className="md:col-span-3"><Choix valeur={String(l.tva)} onValeur={(v) => maj(l.id, { tva: Number(v) })} options={[...new Set([...TAUX_TVA, l.tva])].map((x) => [String(x), `${String(x).replace(".", ",")} %`] as const)} /></Champ>}
               </div>
             )}
             <div className="mt-2 flex items-center">
@@ -129,16 +131,17 @@ export function EditeurLignes({ lignes, onLignes, lecture = false }: { lignes: L
         <button type="button" className="btn btn-clair btn-petit" onClick={() => onLignes([...lignes, ligneVide(tva, "titre")])}>Ajouter un titre</button>
         <button type="button" className="btn btn-clair btn-petit" onClick={() => onLignes([...lignes, { ...ligneVide(lignes.findLast((l) => l.type === "ligne")?.tva ?? tva), designation: "Remise commerciale", quantite: -1, unite: "forfait" }])}>Ajouter une remise</button>
       </div>
-      <Totaux t={t} franchise={franchise} />
+      <Totaux t={t} regime={regime} />
     </>
   );
 }
-function Totaux({ t, franchise }: { t: ReturnType<typeof calculerTotaux>; franchise: boolean }) {
+function Totaux({ t, regime }: { t: ReturnType<typeof calculerTotaux>; regime: "normal" | "franchise" | "attente" }) {
   return (
     <dl className="chiffres mt-6 ml-auto max-w-sm space-y-2 text-lg" aria-live="polite">
       <div className="flex justify-between"><dt>Total HT</dt><dd>{euros(t.total_ht)}</dd></div>
-      {!franchise && t.parTaux.map((x) => <div key={x.taux} className="flex justify-between text-gris-600"><dt>TVA {String(x.taux).replace(".", ",")} %</dt><dd>{euros(x.montant)}</dd></div>)}
-      <div className="flex justify-between rounded-lg bg-nuit-900 px-4 py-3 text-xl font-bold text-white"><dt>{franchise ? "Total" : "Total TTC"}</dt><dd>{euros(t.total_ttc)}</dd></div>
+      {regime === "normal" && t.parTaux.map((x) => <div key={x.taux} className="flex justify-between text-gris-600"><dt>TVA {String(x.taux).replace(".", ",")} %</dt><dd>{euros(x.montant)}</dd></div>)}
+      <div className="flex justify-between rounded-lg bg-nuit-900 px-4 py-3 text-xl font-bold text-white"><dt>{regime === "normal" ? "Total TTC" : "Total"}</dt><dd>{euros(t.total_ttc)}</dd></div>
+      {regime === "attente" && <p className="text-[15px] text-orange-700">TVA non précisée. Choisissez le régime dans Paramètres avant d'envoyer ce document à un client.</p>}
     </dl>
   );
 }
