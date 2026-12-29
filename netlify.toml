@@ -5,7 +5,7 @@
 [build.environment]
   NODE_VERSION = "22"
   # Ces deux valeurs sont publiques : chaque visiteur du site les reçoit. Les données sont protégées par les règles RLS.
-  # La clé secrète SUPABASE_SERVICE_ROLE_KEY ne va jamais ici : elle se saisit dans Netlify.
+  # Le site n'utilise aucune clé secrète : ne pas ajouter SUPABASE_SERVICE_ROLE_KEY dans Netlify.
   NEXT_PUBLIC_SUPABASE_URL = "https://giqesgitgljcqhyeqpec.supabase.co"
   NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_lwC4vLbsTQYNg1rxLAVfRw_tjInRjZ1"
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY"

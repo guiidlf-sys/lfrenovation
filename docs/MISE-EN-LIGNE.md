@@ -7,7 +7,7 @@ Comptez trois comptes : GitHub (le code), Supabase (les données) et Netlify (le
 1. Créez un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne (Paris ou Francfort). Conservez le mot de passe de la base.
 2. Ouvrez **SQL Editor**, collez le contenu de `supabase/migrations/20260101000000_schema.sql`, puis **Run**.
 3. Faites de même avec `supabase/migrations/20260101000100_contenu_depart.sql`.
-4. Faites de même avec `supabase/migrations/20260201000000_espace_client.sql`.
+4. Faites de même avec `supabase/migrations/20260201000000_espace_client.sql`, puis `20261229000000_demande_connectee.sql`.
 5. Dans **Authentication > Sign In / Providers**, laissez **Allow new users to sign up** activé (les clients créent leur compte) et activez **Confirm email**. Cette confirmation est importante : elle prouve l'adresse avant de montrer à un client les documents déjà enregistrés à son nom.
 6. Au même endroit, réglez la longueur minimale des mots de passe à 8 caractères ou plus.
 7. Dans **Authentication > URL Configuration**, indiquez l'adresse du site dans **Site URL**, et ajoutez `https://votre-domaine.fr/auth/callback**` dans **Redirect URLs**.
@@ -32,7 +32,7 @@ La commande affiche un mot de passe provisoire, à changer dans **Paramètres > 
 `netlify.toml` contient déjà les réglages et les deux valeurs publiques de Supabase. Si vous changez de projet Supabase, modifiez-les dans ce fichier.
 
 1. Sur [app.netlify.com/start](https://app.netlify.com/start), connectez-vous avec GitHub et choisissez le dépôt.
-2. Ajoutez une seule variable d'environnement : `SUPABASE_SERVICE_ROLE_KEY`, la clé secrète de Supabase.
+2. N'ajoutez aucune variable d'environnement. Le site n'utilise pas la clé secrète de Supabase : ne la mettez pas dans Netlify.
 3. Lancez le déploiement. L'adresse gratuite se termine par `.netlify.app`.
 4. Plus tard, avec un nom de domaine : ajoutez-le dans Netlify, puis changez l'adresse dans Supabase (**URL Configuration**).
 

@@ -37,7 +37,6 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: {
     ADRESSE_HEBERGEUR: (netlify && process.env.URL) || (vercel ? `https://${vercel}` : ""),
-    SUR_NETLIFY: netlify ? "1" : "",
   },
   // Le site public est régénéré à la demande (voir app/api/revalider) : pas besoin des Cache Components.
   cacheComponents: false,

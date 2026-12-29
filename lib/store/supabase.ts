@@ -122,26 +122,12 @@ export const magasinSupabase: Magasin = {
     verifier(await sb().rpc("relier_compte", { depuis, vers }));
   },
   async envoyerDemande(demande, fichiers) {
-    const poster = async (url: string, corps: unknown) => {
-      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.erreur ?? "L'envoi a échoué. Réessayez ou appelez-nous.");
-      return j;
-    };
-    const dossier = crypto.randomUUID();
-    if (fichiers.length) {
-      const { envois } = await poster("/api/demandes/fichiers", {
-        dossier,
-        fichiers: fichiers.map((f) => ({ nom: f.name, type: f.type, taille: f.size })),
-      });
-      await Promise.all(
-        fichiers.map(async (f, i) => {
-          const { error } = await sb().storage.from("prive").uploadToSignedUrl(envois[i].path, envois[i].token, f, { contentType: f.type });
-          if (error) throw new Error(`« ${f.name} » n'a pas pu être envoyé.`);
-        }),
-      );
-    }
-    await poster("/api/demandes", { ...demande, dossier: fichiers.length ? dossier : null });
+    // Champ piège rempli : c'est un robot. On ne lui dit rien et on n'enregistre rien.
+    if (demande.site_web) return;
+    const client = verifier(await sb().rpc("ouvrir_compte")) as string | null;
+    if (!client) throw new Error("Connectez-vous à votre compte client pour envoyer une demande.");
+    const joints = await Promise.all(fichiers.map((f) => magasinSupabase.televerser("prive", `demandes/${client}`, f)));
+    verifier(await sb().rpc("envoyer_demande", { demande, fichiers: joints }));
   },
   ecouter(rappel) {
     const c = sb().channel("lf-sync");

@@ -1,6 +1,6 @@
 # Base de données
 
-La gestion est définie dans `supabase/migrations/20260101000000_schema.sql`, l'espace client dans `20260201000000_espace_client.sql`.
+La gestion est définie dans `supabase/migrations/20260101000000_schema.sql`, l'espace client dans `20260201000000_espace_client.sql`, l'envoi des demandes de devis dans `20261229000000_demande_connectee.sql`.
 
 ```mermaid
 erDiagram
