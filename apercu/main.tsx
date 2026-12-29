@@ -12,7 +12,6 @@ import { CadrePro } from "@/components/pro/cadre";
 import { Calendrier } from "@/components/pro/calendrier";
 import { FicheChantier, ListeChantiers } from "@/components/pro/chantiers";
 import { FicheClient, ListeClients } from "@/components/pro/clients";
-import { PageConnexion } from "@/components/pro/connexion";
 import { DemandesRecues } from "@/components/pro/demandes";
 import { ListeDevis, PageDevis } from "@/components/pro/devis";
 import { PageDocuments } from "@/components/pro/documents";
@@ -35,7 +34,7 @@ if (hote.claude?.use)
 
 const SITE: Record<string, React.ReactNode> = {
   "/": <PageAccueil />, "/prestations": <PagePrestations />, "/realisations": <PageRealisations />, "/a-propos": <PageAPropos />, "/contact": <PageContact />,
-  "/mentions-legales": <PageMentions />, "/confidentialite": <PageConfidentialite />, "/credits-photos": <PageCredits />, "/compte": <PageCompte />, "/espace": <PageEspace />,
+  "/mentions-legales": <PageMentions />, "/confidentialite": <PageConfidentialite />, "/credits-photos": <PageCredits />, "/compte": <PageCompte />, "/connexion": <PageCompte />, "/espace": <PageEspace />,
 };
 const PRO: Record<string, [React.ReactNode, React.ReactNode?]> = {
   "": [<TableauDeBord key="t" />], devis: [<ListeDevis key="l" />, <PageDevis key="f" />], factures: [<ListeFactures key="l" />, <PageFacture key="f" />], clients: [<ListeClients key="l" />, <FicheClient key="f" />],
@@ -45,7 +44,6 @@ const PRO: Record<string, [React.ReactNode, React.ReactNode?]> = {
 function App() {
   const chemin = usePathname();
   const [, racine, rubrique = "", id] = chemin.split("/");
-  if (chemin === "/connexion") return <PageConnexion />;
   if (racine === "pro") {
     const p = PRO[rubrique]?.[id ? 1 : 0];
     return p ? <CadrePro><div key={chemin}>{p}</div></CadrePro> : <Introuvable />;

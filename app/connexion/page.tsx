@@ -1,7 +1,6 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageConnexion } from "@/components/pro/connexion";
-export const metadata: Metadata = { title: "Connexion", robots: { index: false } };
-export default function Page() {
-  return <Suspense><PageConnexion /></Suspense>;
+import { redirect } from "next/navigation";
+
+/** Ancienne adresse de l'espace pro : tout le monde se connecte désormais au même endroit. */
+export default async function Page({ searchParams }: { searchParams: Promise<{ lien?: string }> }) {
+  redirect((await searchParams).lien === "expire" ? "/compte?lien=expire" : "/compte?mode=connexion");
 }

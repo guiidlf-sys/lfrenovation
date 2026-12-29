@@ -18,8 +18,8 @@ export async function proxy(req: NextRequest) {
   });
   const { data } = await sb.auth.getUser();
   const { pathname } = req.nextUrl;
-  if (!data.user && pathname.startsWith("/pro")) return NextResponse.redirect(new URL("/connexion", req.url));
-  if (!data.user && pathname.startsWith("/espace")) return NextResponse.redirect(new URL("/compte", req.url));
+  if (!data.user && pathname.startsWith("/pro")) return NextResponse.redirect(new URL("/compte?mode=connexion", req.url));
+  if (!data.user && pathname.startsWith("/espace")) return NextResponse.redirect(new URL("/compte?mode=connexion", req.url));
   return reponse;
 }
 export const config = { matcher: ["/pro/:path*", "/connexion/:path*", "/espace/:path*", "/compte/:path*"] };

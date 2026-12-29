@@ -59,7 +59,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     setErreur("");
     try {
       const s = await magasin.session();
-      if (!s) return router.replace("/connexion");
+      if (!s) return router.replace("/compte?mode=connexion");
       await relire(...NOMS_TABLES, "parametres");
       setSession(s);
     } catch (e) {

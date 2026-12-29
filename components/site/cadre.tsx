@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Lock, Mail, MapPin, Menu, Phone, UserRound, X } from "lucide-react";
+import { Mail, MapPin, Menu, Phone, UserRound, X } from "lucide-react";
 import { MODE_DEMO } from "@/lib/config";
 import { telLien } from "@/lib/format";
 import { LogoComplet } from "@/components/ui/logo";
@@ -29,11 +29,14 @@ export function Logo({ clair = false }: { clair?: boolean }) {
   return <LogoComplet nom={p.nom} clair={clair} />;
 }
 
+/** Même lien pour tous : le serveur ouvre ensuite l'espace client ou l'espace pro selon le compte. */
+const useLienCompte = () => (useSession() ? (["/espace", "Mon espace"] as const) : (["/compte?mode=connexion", "Mon compte"] as const));
+
 function Entete() {
   const { parametres: p } = useContenu();
   const chemin = usePathname();
   const [menu, setMenu] = useState(false);
-  const compte = useSession() ? (["/espace", "Mon espace"] as const) : (["/compte", "Mon compte"] as const);
+  const compte = useLienCompte();
   useEffect(() => {
     document.body.style.overflow = menu ? "hidden" : "";
     const f = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
@@ -58,9 +61,6 @@ function Entete() {
             </Link>
           ))}
         </nav>
-        <Link href="/pro" className="hidden min-h-11 items-center gap-2 px-1 text-[15px] font-medium text-gris-600 hover:text-nuit-900 xl:inline-flex">
-          <Lock className="size-4" aria-hidden /> Espace pro
-        </Link>
         <Link href={compte[0]} className="btn btn-clair btn-petit max-sm:hidden"><UserRound className="size-5" aria-hidden />{compte[1]}</Link>
         <Link href={compte[0]} className="-mr-4 grid size-12 place-items-center rounded-lg hover:bg-gris-100 sm:hidden" aria-label={compte[1]}><UserRound /></Link>
         <Link href="/contact" className="btn btn-orange btn-petit hidden md:inline-flex">Demander un devis</Link>
@@ -82,7 +82,6 @@ function Entete() {
               <Link href="/contact" onClick={() => setMenu(false)} className="btn btn-orange">Demander un devis</Link>
               <Link href={compte[0]} onClick={() => setMenu(false)} className="btn btn-verre"><UserRound className="size-5" aria-hidden />{compte[1]}</Link>
               <a href={telLien(p.telephone)} className="btn btn-verre"><Phone className="size-5" aria-hidden />{p.telephone}</a>
-              <Link href="/pro" onClick={() => setMenu(false)} className="btn text-nuit-300 hover:text-white"><Lock className="size-4" aria-hidden />Espace pro</Link>
             </div>
           </nav>
         </div>
@@ -92,10 +91,11 @@ function Entete() {
 }
 
 function Pied() {
+  const compte = useLienCompte();
   const { parametres: p, prestations } = useContenu();
   return (
     <footer className="bg-nuit-950 text-nuit-300">
-      <div className="cadre grid grid-cols-1 gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.6fr_1fr_1fr]">
+      <div className="cadre grid grid-cols-1 gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.6fr_.9fr_1.3fr]">
         <div>
           <Logo clair />
           <p className="mt-4 max-w-xs">{p.slogan}. Interventions dans toute l&apos;Île-de-France.</p>
@@ -111,7 +111,7 @@ function Pied() {
         <nav aria-label="Entreprise">
           <p className="titre mb-3 text-white">{p.nom}</p>
           <ul>
-            {[["/realisations", "Réalisations"], ["/a-propos", "L'entreprise"], ["/contact", "Demander un devis"], ["/compte", "Mon compte client"], ["/pro", "Espace pro"]].map(([h, t]) => (
+            {[["/realisations", "Réalisations"], ["/a-propos", "L'entreprise"], ["/contact", "Demander un devis"], [compte[0], compte[1]]].map(([h, t]) => (
               <li key={h} className="py-1"><Link href={h} className="hover:text-white hover:underline">{t}</Link></li>
             ))}
           </ul>

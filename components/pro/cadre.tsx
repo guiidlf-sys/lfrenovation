@@ -76,7 +76,7 @@ function Coque({ children }: { children: React.ReactNode }) {
     if (!(await demander({ titre: "Se déconnecter ?", texte: nonEnregistre.current ? "Vos modifications non enregistrées seront perdues." : undefined, oui: "Se déconnecter" }))) return;
     nonEnregistre.current = false;
     await magasin.deconnexion();
-    router.replace("/connexion");
+    router.replace("/compte?mode=connexion");
   };
   const liens = (surMobile = false) => (
     <>

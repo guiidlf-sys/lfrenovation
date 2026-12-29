@@ -10,6 +10,6 @@ export const metadata: Metadata = { title: "Espace pro", robots: { index: false,
 /** Deuxième contrôle côté serveur (après proxy.ts) ; le troisième est fait par la base elle-même (RLS). */
 export default async function LayoutPro({ children }: { children: React.ReactNode }) {
   // Un client connecté est renvoyé vers son propre espace.
-  if (!MODE_DEMO && !(await adminConnecte())) redirect((await utilisateur()) ? "/espace" : "/connexion");
+  if (!MODE_DEMO && !(await adminConnecte())) redirect((await utilisateur()) ? "/espace" : "/compte?mode=connexion");
   return <CadrePro><Suspense>{children}</Suspense></CadrePro>;
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CalendarDays, FileText, Mail, MessageCircle } from "lucide-react";
-import { DEMO_CLIENT_EMAIL, DEMO_MOT_DE_PASSE, MODE_DEMO } from "@/lib/config";
+import { DEMO_CLIENT_EMAIL, DEMO_EMAIL, DEMO_MOT_DE_PASSE, MODE_DEMO } from "@/lib/config";
 import { espace } from "@/lib/store";
 import { clientNavigateur } from "@/lib/supabase/client";
 
@@ -71,7 +71,7 @@ export function FormulaireCompte({ suite: demandee, mode: initial = "creer" }: {
     );
   return (
     <div>
-      <div className="mb-6 flex rounded-lg bg-gris-100 p-1" role="group" aria-label="Compte client">
+      <div className="mb-6 flex rounded-lg bg-gris-100 p-1" role="group" aria-label="Compte">
         {([["creer", "Créer mon compte"], ["connexion", "J'ai déjà un compte"]] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => { setMode(k); setErreur(""); setInfo(""); }} className="min-h-12 flex-1 rounded-md px-2 font-semibold text-gris-700 aria-pressed:bg-white aria-pressed:text-nuit-900 aria-pressed:shadow-doux">{t}</button>)}
       </div>
       <form onSubmit={valider} noValidate className="grid grid-cols-1 gap-5">
@@ -90,7 +90,8 @@ export function FormulaireCompte({ suite: demandee, mode: initial = "creer" }: {
       {MODE_DEMO && (
         <div className="mt-6 rounded-lg bg-orange-100 px-4 py-4">
           <p><strong>Démonstration :</strong> le compte reste dans ce navigateur et aucun e-mail ne part. N&apos;utilisez pas un vrai mot de passe.</p>
-          <button type="button" className="btn btn-clair btn-petit mt-3" onClick={() => void agir(() => entrer(DEMO_CLIENT_EMAIL, DEMO_MOT_DE_PASSE))}>Ouvrir un espace client déjà rempli</button>
+          <button type="button" className="btn btn-clair btn-petit mt-3" onClick={() => void agir(() => entrer(DEMO_CLIENT_EMAIL, DEMO_MOT_DE_PASSE))}>Ouvrir un espace client déjà rempli</button>{" "}
+          <button type="button" className="btn btn-clair btn-petit mt-3" onClick={() => void agir(() => entrer(DEMO_EMAIL, DEMO_MOT_DE_PASSE))}>Ouvrir l&apos;espace admin</button>
         </div>
       )}
     </div>
@@ -114,8 +115,9 @@ export function PageCompte() {
         <h1 className="text-4xl md:text-5xl">Votre projet, suivi au même endroit</h1>
         <ul className="mt-8 grid gap-6">{ATOUTS.map(([I, t, d]) => <li key={t} className="flex gap-4"><I className="mt-1 size-7 shrink-0 text-orange-600" aria-hidden /><div><h2 className="text-xl">{t}</h2><p className="text-lg text-gris-700">{d}</p></div></li>)}</ul>
       </div>
-      <div className="w-full max-w-xl">
+      <div className="w-full max-w-xl max-lg:order-first">
         {q.get("lien") === "confirme" && <p role="status" className="mb-6 rounded-lg bg-gris-100 px-4 py-3">Si vous venez de toucher le lien reçu par e-mail, votre adresse est confirmée. Il ne reste qu&apos;à vous connecter.</p>}
+        {q.get("lien") === "expire" && <p role="alert" className="mb-6 rounded-lg bg-[#fdecee] px-4 py-3 font-semibold text-[#8f1623]">Ce lien a expiré. Demandez-en un nouveau avec « Mot de passe oublié ».</p>}
         <FormulaireCompte key={q.get("mode") ?? q.get("lien") ?? ""} suite={q.get("suite")} mode={q.get("lien") || q.get("mode") === "connexion" ? "connexion" : "creer"} />
       </div>
     </div>

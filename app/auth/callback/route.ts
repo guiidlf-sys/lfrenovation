@@ -15,5 +15,5 @@ export async function GET(req: NextRequest) {
     if (!error) return NextResponse.redirect(new URL(inscription ? "/espace" : "/connexion/nouveau-mot-de-passe", req.url));
   }
   // Lien d'inscription ouvert sur un autre appareil : l'adresse est confirmée, il reste à se connecter.
-  return NextResponse.redirect(new URL(inscription ? "/compte?lien=confirme" : "/connexion?lien=expire", req.url));
+  return NextResponse.redirect(new URL(inscription ? "/compte?lien=confirme" : "/compte?lien=expire", req.url));
 }

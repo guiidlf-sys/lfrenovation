@@ -314,7 +314,7 @@ const ficheVide = (plus: Partial<Client>): Client => ({
 export const espaceDemo: MagasinClient = {
   async session() {
     const e = await charger();
-    return e.acces.find((a) => a.id === e.client)?.email ?? null;
+    return e.acces.find((a) => a.id === e.client)?.email ?? (e.connecte ? DEMO_EMAIL : null);
   },
   async inscrire({ email, motDePasse, prenom, nom, telephone }) {
     const e = await charger();
@@ -336,6 +336,7 @@ export const espaceDemo: MagasinClient = {
     const adresse = email.trim().toLowerCase();
     if (adresse === DEMO_EMAIL) {
       await magasinDemo.connexion(email, motDePasse);
+      await espaceDemo.deconnecter();
       return "pro";
     }
     const a = e.acces.find((x) => x.email === adresse && x.motDePasse === motDePasse);

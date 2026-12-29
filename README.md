@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Ouvrez <http://localhost:3000>. Sans clés Supabase, le site démarre en **démonstration** : les données sont fictives et restent dans le navigateur. Connexion à l'espace pro : `demo@exemple.fr` / `demo1234`. Espace client déjà rempli : `claire@exemple.fr` / `demo1234`, sur la page « Mon compte ».
+Ouvrez <http://localhost:3000>. Sans clés Supabase, le site démarre en **démonstration** : les données sont fictives et restent dans le navigateur. Tout le monde se connecte sur la page « Mon compte » ; le compte décide de l'espace ouvert. Espace pro : `demo@exemple.fr` / `demo1234`. Espace client déjà rempli : `claire@exemple.fr` / `demo1234`.
 
 ## Démonstration ou données réelles
 
