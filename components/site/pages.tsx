@@ -272,7 +272,7 @@ export function PageConfidentialite() {
       <TetePage titre="Confidentialité" texte="Ce que nous faisons des informations que vous nous confiez, et vos droits." />
       <Prose>
         <h2>Ce que nous collectons</h2>
-        <p>Uniquement ce que vous nous donnez : les informations de votre compte (nom, téléphone, adresse e-mail), vos demandes de devis, vos messages, vos rendez-vous, et les photos ou documents joints. Votre mot de passe est chiffré : nous ne pouvons pas le lire. Pour bloquer les envois automatiques, une empreinte chiffrée de votre adresse IP est conservée 24 heures.</p>
+        <p>Uniquement ce que vous nous donnez : les informations de votre compte (nom, téléphone, adresse e-mail), vos demandes de devis, vos messages, vos rendez-vous, et les photos ou documents joints. Votre mot de passe est chiffré : nous ne pouvons pas le lire.</p>
         <h2>Pourquoi</h2>
         <p>Pour ouvrir votre espace client, répondre à vos messages, préparer la visite et établir le devis. La base légale est l&apos;exécution de mesures précontractuelles prises à votre demande. Vos données ne sont ni vendues ni utilisées pour de la publicité.</p>
         <h2>Combien de temps</h2>
