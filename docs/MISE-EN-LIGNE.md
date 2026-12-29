@@ -13,7 +13,7 @@ Comptez trois comptes : GitHub (le code), Supabase (les données) et Netlify (le
 7. Dans **Authentication > URL Configuration**, indiquez l'adresse du site dans **Site URL**, et ajoutez `https://votre-domaine.fr/auth/callback**` dans **Redirect URLs**.
 8. Dans **Project Settings > API**, relevez l'adresse du projet, la clé publique et la clé secrète.
 
-Les e-mails de confirmation de compte et de mot de passe oublié partent de Supabase. **Son service intégré n'est pas prévu pour de vrais clients** : il est très limité. Configurez un SMTP dans **Authentication > Emails** avant d'ouvrir le site, et traduisez-y les modèles d'e-mails en français.
+Les e-mails de confirmation de compte et de mot de passe oublié partent de Supabase. **Son service intégré n'est pas prévu pour de vrais clients** : il est très limité. Configurez un SMTP dans **Authentication > Emails** avant d'ouvrir le site, puis collez-y les modèles en français de `supabase/modeles-emails/` : `confirmation.html` dans **Confirm signup**, `mot-de-passe.html` dans **Reset password**.
 
 ## 2. Le compte de l'espace pro
 
