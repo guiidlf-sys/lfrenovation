@@ -6,7 +6,7 @@ import { dateFr, euros, nombre } from "./format";
 import { TYPES_FACTURE } from "./libelles";
 
 type Entree =
-  | { genre: "devis"; doc: Devis }
+  | { genre: "devis"; doc: Devis; /** Modèle à remplir à la main : intitulés et numéros, le reste en blanc. */ vierge?: boolean }
   | { genre: "facture"; doc: Facture; paiements: Paiement[]; origine?: Facture };
 
 const NOIR: [number, number, number] = [0, 0, 0];
@@ -39,6 +39,8 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   const fact = e.genre === "facture" ? e.doc : null;
   const titre = devis ? "Devis" : TYPES_FACTURE[fact!.type];
   const numero = d.numero ?? "Brouillon";
+  const vierge = e.genre === "devis" && !!e.vierge;
+  const brouillon = !!devis && !d.numero;
   // Un document qui contient déjà de la TVA continue de la montrer : ses totaux doivent rester justes.
   const regime = d.lignes.some((l) => l.tva > 0) ? "normal" : facturation.regime_tva;
   const franchise = regime === "franchise";
@@ -83,21 +85,22 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
 
   cadre(XC, 12, D - XC, 11);
   police(14, true);
-  pdf.text(net(d.numero ? `${titre.toUpperCase()} : ${numero}` : `${titre.toUpperCase()} (BROUILLON)`), (XC + D) / 2, 19.2, { align: "center", maxWidth: D - XC - 4 });
+  pdf.text(net(vierge ? "DEVIS :" : d.numero ? `${titre.toUpperCase()} : ${numero}` : `${titre.toUpperCase()} (BROUILLON)`), vierge ? XC + 14 : (XC + D) / 2, 19.2, { align: vierge ? "left" : "center", maxWidth: D - XC - 4 });
   let yc = 31;
   const c = client;
   police(12.5, true);
-  yc = bloc(`CLIENT : ${c ? [c.societe, `${c.prenom} ${c.nom}`.trim()].filter(Boolean).join(", ") : "à préciser"}`, XC, yc, D - XC, 5.6);
+  yc = bloc(`CLIENT : ${c ? [c.societe, `${c.prenom} ${c.nom}`.trim()].filter(Boolean).join(", ") : ""}`, XC, yc, D - XC, 5.6);
   police(11);
   const lieu = c ? [c.adresse, `${c.code_postal} ${c.ville}`.trim()].filter(Boolean).join("\n") : "";
-  if (lieu) yc = bloc(`ADRESSE : ${lieu}`, XC, yc + 0.6, D - XC, 5);
+  // Sur un brouillon, les intitulés restent affichés avec la place de les compléter.
+  if (lieu || brouillon) yc = bloc(`ADRESSE : ${lieu}`, XC, yc + 0.6, D - XC, 5) + (lieu ? 0 : 6);
   if (c?.siret) yc = bloc(`SIRET : ${c.siret}`, XC, yc, D - XC, 5);
   police(10);
-  if (d.objet) yc = bloc(`OBJET : ${d.objet}`, XC, yc + 2, D - XC, 4.6);
-  if (d.adresse_chantier && d.adresse_chantier !== lieu.replace("\n", ", ")) yc = bloc(`CHANTIER : ${d.adresse_chantier}`, XC, yc, D - XC - 3, 4.6);
+  if (d.objet || brouillon) yc = bloc(`OBJET : ${d.objet}`, XC, yc + 2, D - XC, 4.6) + (d.objet ? 0 : 6);
+  if (d.adresse_chantier ? d.adresse_chantier !== lieu.replace("\n", ", ") : brouillon) yc = bloc(`ADRESSE DU CHANTIER : ${d.adresse_chantier}`, XC, yc, D - XC - 3, 4.6);
 
-  const infos = [`DATE : ${dateFr(d.date_emission)}`];
-  if (devis?.date_validite) infos.push(`Valable jusqu'au ${dateFr(devis.date_validite)}`);
+  const infos = vierge ? [`DATE :${" ".repeat(50)}Valable jusqu'au :`] : [`DATE : ${dateFr(d.date_emission)}`];
+  if (!vierge && devis?.date_validite) infos.push(`Valable jusqu'au ${dateFr(devis.date_validite)}`);
   if (devis?.date_travaux) infos.push(`Début des travaux : ${dateFr(devis.date_travaux)}`);
   if (devis?.duree_travaux) infos.push(`Durée : ${devis.duree_travaux}`);
   if (fact && fact.type !== "avoir") infos.push(`Échéance : ${dateFr(fact.date_echeance)}`);
@@ -114,6 +117,8 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   const LARGEURS = [21, 0, 36, 36];
   LARGEURS[1] = D - M - 93;
   const unitaire = (l: (typeof d.lignes)[number]) => (l.quantite === 1 ? eur(l.prix) : `${nombre(l.quantite).replace(/\s/g, " ")} ${l.unite} x${eur(l.prix).length + l.unite.length > 12 ? "\n" : " "}${eur(l.prix)}`);
+  // Une ligne pas encore remplie garde son numéro, sans « 0,00 € ».
+  const aRemplir = (l: (typeof d.lignes)[number]) => l.type === "ligne" && !l.designation.trim() && !l.prix;
   let n1 = 0;
   const depart = y;
   autoTable(pdf, {
@@ -123,8 +128,9 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
     body: d.lignes.map((l) =>
       l.type === "titre"
         ? ["", { content: net(l.designation), styles: { fontStyle: "bold" as const } }, "", ""]
+        : aRemplir(l) ? [String(++n1), "", "", ""]
         : [String(++n1), net(l.designation) + (sansTva ? "" : `\nTVA ${String(l.tva).replace(".", ",")} %`), net(unitaire(l)), eur(ligneHT(l))]),
-    styles: { font: "helvetica", fontSize: 10, textColor: NOIR, cellPadding: { vertical: 2.4, horizontal: 2 }, lineColor: NOIR, lineWidth: 0.2, valign: "middle" },
+    styles: { font: "helvetica", fontSize: 10, textColor: NOIR, cellPadding: { vertical: vierge ? 1.8 : 2.4, horizontal: 2 }, lineColor: NOIR, lineWidth: 0.2, valign: "middle", minCellHeight: vierge ? 8.2 : 0 },
     headStyles: { fillColor: FOND, textColor: NOIR, fontStyle: "bold", halign: "center", lineWidth: 0.5, minCellHeight: 10 },
     columnStyles: { 0: { halign: "center", cellWidth: LARGEURS[0] }, 1: { cellWidth: LARGEURS[1] }, 2: { halign: "right", cellWidth: LARGEURS[2] }, 3: { halign: "right", cellWidth: LARGEURS[3] } },
     theme: "grid",
@@ -158,7 +164,7 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   // Totaux
   const t = calculerTotaux(d.lignes);
   const tot: [string, string][] = sansTva ? [] : [["TOTAL HT", eur(t.total_ht)], ...t.parTaux.map((x) => [`TVA ${String(x.taux).replace(".", ",")} % sur ${eur(x.base)}`, eur(x.montant)] as [string, string])];
-  tot.push([regime === "attente" ? "TOTAL HT" : franchise ? "TOTAL HT/TTC" : "TOTAL TTC", eur(t.total_ttc)]);
+  tot.push([regime === "attente" ? "TOTAL HT" : franchise ? "TOTAL HT/TTC" : "TOTAL TTC", d.lignes.every(aRemplir) ? "" : eur(t.total_ttc)]);
   if (e.genre === "facture" && e.doc.type !== "avoir") {
     const paye = totalPaye(e.paiements, e.doc.id);
     if (paye) tot.push(["DÉJÀ RÉGLÉ", eur(-paye)], ["RESTE À PAYER", eur(resteAPayer(e.doc, e.paiements))]);
@@ -170,7 +176,7 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   const X4 = D - LARGEURS[3];
   // Le tableau descend jusqu'en bas, comme sur le modèle, quand la page n'est pas pleine.
   const vide = BAS - y - hTot - 5 - hMentions;
-  if (vide > 6) {
+  if (vide > 6 && !vierge) {
     const h = Math.min(vide, 75);
     pdf.setDrawColor(...NOIR).setLineWidth(0.2);
     for (const x of [M + LARGEURS[0], X4 - LARGEURS[2], X4]) pdf.line(x, y, x, y + h);
@@ -236,4 +242,4 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   return pdf.output("blob");
 }
 
-export const nomPdf = (e: Entree) => `${e.genre === "devis" ? "Devis" : e.doc.type === "avoir" ? "Avoir" : "Facture"}-${e.doc.numero ?? "brouillon"}.pdf`;
+export const nomPdf = (e: Entree) => `${e.genre === "devis" ? "Devis" : e.doc.type === "avoir" ? "Avoir" : "Facture"}-${e.doc.numero ?? (e.genre === "devis" && e.vierge ? "vierge" : "brouillon")}.pdf`;

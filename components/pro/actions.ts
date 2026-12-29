@@ -18,7 +18,7 @@ export function useActions() {
   const { facturation: reg } = parametres;
   const client = (id: string | null) => db.clients.find((c) => c.id === id) ?? null;
 
-  const pdf = async (x: { genre: "devis"; doc: Devis } | { genre: "facture"; doc: Facture }) => {
+  const pdf = async (x: { genre: "devis"; doc: Devis; vierge?: boolean } | { genre: "facture"; doc: Facture }) => {
     const e = x.genre === "devis" ? x : { ...x, paiements: db.paiements, origine: db.factures.find((f) => f.id === x.doc.avoir_de) };
     const c = (x.genre === "facture" && x.doc.client_fige) || client(x.doc.client_id);
     const logo = parametres.site.logo ? await magasin.lireFichier("public", parametres.site.logo).catch(() => null) : null;

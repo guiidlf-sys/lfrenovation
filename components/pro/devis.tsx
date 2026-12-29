@@ -20,6 +20,7 @@ const TRIS = [["date-", "Plus récents"], ["date+", "Plus anciens"], ["montant-"
 
 export function ListeDevis() {
   const { db } = usePro();
+  const a = useActions();
   const q = useSearchParams().get("statut") as Filtre | null;
   const [filtre, setFiltre] = useState<Filtre>(q ?? "tous");
   const [rech, setRech] = useState("");
@@ -40,6 +41,7 @@ export function ListeDevis() {
   return (
     <>
       <Tete titre="Devis">
+        <button className="btn btn-clair" onClick={() => void a.telechargerPdf({ genre: "devis", vierge: true, doc: a.nouveauDevis({ lignes: Array.from({ length: 10 }, () => ligneVide(0)) }) })}><Download className="size-5" aria-hidden />Devis vierge</button>
         <Lien href="/pro/devis/nouveau?importer=1" className="btn btn-clair"><Upload className="size-5" aria-hidden />Ajouter un PDF</Lien>
         <Lien href="/pro/devis/nouveau" className="btn btn-orange"><Plus className="size-5" aria-hidden />Nouveau devis</Lien>
       </Tete>
