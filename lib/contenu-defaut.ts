@@ -14,9 +14,9 @@ export const PARAMETRES_SITE: ParametresSite = {
   texte_accueil:
     "Rénovation complète, cuisine, salle de bains, façade : Rénovation LF prend en charge vos travaux à Chelles et dans toute l'Île-de-France, du premier rendez-vous à la remise des clés.",
   presentation:
-    "Rénovation LF est une entreprise familiale installée à Chelles, en Seine-et-Marne. Vous avez un seul interlocuteur pour tous les corps d'état : il visite, il chiffre, il suit le chantier et il en répond.",
+    "Rénovation LF est une entreprise de rénovation installée à Chelles, en Seine-et-Marne. Vous avez un seul interlocuteur pour tous les corps d'état : il visite, il chiffre, il suit le chantier et il en répond.",
   a_propos:
-    "Rénovation LF est une affaire de famille. Nous rénovons des maisons et des appartements avec une idée simple : travailler chez vous comme nous le ferions chez nous. Cela veut dire arriver à l'heure, protéger ce qui doit l'être, expliquer ce que l'on fait et laisser un lieu propre.",
+    "Nous rénovons des maisons et des appartements avec une idée simple : travailler chez vous comme nous le ferions chez nous. Cela veut dire arriver à l'heure, protéger ce qui doit l'être, expliquer ce que l'on fait et laisser un lieu propre.",
   savoir_faire:
     "Maçonnerie, plâtrerie, électricité, plomberie, carrelage, peinture : une rénovation réussie dépend surtout de l'ordre dans lequel ces métiers s'enchaînent. Nous préparons les supports avant de penser aux finitions, et nous vérifions chaque étape avant de la recouvrir.",
   engagements: [

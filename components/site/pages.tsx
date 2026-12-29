@@ -157,7 +157,7 @@ export function PageAPropos() {
       <TetePage titre="On rénove votre maison comme si c'était la nôtre." />
       <section className="cadre grid items-center gap-12 pt-14 lg:grid-cols-2">
         <div>
-          <h2 className="text-3xl">Une entreprise familiale</h2>
+          <h2 className="text-3xl">Notre façon de travailler</h2>
           <p className="mt-4 text-lg leading-relaxed text-gris-700">{p.a_propos}</p>
           <h2 className="mt-10 text-3xl">Le savoir-faire</h2>
           <p className="mt-4 text-lg leading-relaxed text-gris-700">{p.savoir_faire}</p>

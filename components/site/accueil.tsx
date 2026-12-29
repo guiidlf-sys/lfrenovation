@@ -123,7 +123,7 @@ export function PageAccueil() {
       <section className="cadre grid items-center gap-10 pt-20 md:grid-cols-2 md:gap-16 md:pt-28">
         <div className="monte toit relative aspect-square w-full max-w-lg bg-gris-100"><Photo src={p.photo_presentation} alt="Pièce de vie lumineuse avec parquet, photo d'illustration" sizes="(min-width: 768px) 45vw, 100vw" /></div>
         <div>
-          <h2 className="text-3xl leading-tight md:text-5xl">Une entreprise familiale installée à Chelles</h2>
+          <h2 className="text-3xl leading-tight md:text-5xl">Votre entreprise de rénovation à Chelles</h2>
           <p className="mt-6 text-lg text-gris-700">{p.presentation}</p>
           <div className="mt-6"><LienFleche href="/a-propos">Découvrir l&apos;entreprise</LienFleche></div>
         </div>

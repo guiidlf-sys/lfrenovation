@@ -9,10 +9,11 @@ type Entree =
   | { genre: "devis"; doc: Devis }
   | { genre: "facture"; doc: Facture; paiements: Paiement[]; origine?: Facture };
 
-const NUIT: [number, number, number] = [12, 29, 56];
-const ORANGE: [number, number, number] = [201, 79, 13];
-const GRIS: [number, number, number] = [80, 92, 110];
-const M = 16; // marge en mm
+const NOIR: [number, number, number] = [0, 0, 0];
+const FOND: [number, number, number] = [191, 191, 191];
+const ARDOISE: [number, number, number] = [29, 35, 46];
+const GRIS: [number, number, number] = [70, 70, 70];
+const M = 14; // marge en mm
 const BAS = 297 - 24;
 
 /** Les polices PDF standard ne connaissent pas les espaces fines ni certains signes. */
@@ -44,7 +45,7 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   const sansTva = regime !== "normal";
   pdf.setProperties({ title: net(`${titre} ${numero}`), author: net(site.nom), subject: net(d.objet) });
 
-  const police = (taille: number, gras = false, couleur = NUIT) => {
+  const police = (taille: number, gras = false, couleur = NOIR) => {
     pdf.setFont("helvetica", gras ? "bold" : "normal").setFontSize(taille).setTextColor(...couleur);
   };
   const bloc = (texte: string, x: number, y: number, largeur: number, h = 4.3) => {
@@ -53,119 +54,97 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
     return y + l.length * h;
   };
 
-  // En-tête : logo et entreprise à gauche, titre à droite
+  // Modèle maison : logo et entreprise à gauche, document et client à droite, puis un tableau encadré.
+  const D = 210 - M; // bord droit
+  const XC = 108; // colonne du client
+  const cadre = (x: number, yy: number, l: number, h: number) => pdf.setFillColor(...FOND).rect(x, yy, l, h, "F");
   const image = logo ? await imageLogo(logo).catch(() => null) : null;
   if (image) {
-    const h = Math.min(20, 55 / image.ratio);
-    pdf.addImage(image.url, "PNG", M, 13, h * image.ratio, h);
+    const h = Math.min(20, 78 / image.ratio);
+    pdf.addImage(image.url, "PNG", M, 12, h * image.ratio, h);
   } else {
-    const k = 0.21;
+    pdf.setFillColor(...ARDOISE).rect(M, 12, 78, 20, "F");
+    const k = 0.355;
     for (const [points, couleur] of PANS) {
       const pts = points.split(" ").map((c) => c.split(",").map((n) => Number(n) * k));
       const cotes = pts.slice(1).map(([x, y], i) => [x - pts[i][0], y - pts[i][1]]);
-      pdf.setFillColor(couleur).lines(cotes, M + pts[0][0], 12 + pts[0][1], [1, 1], "F", true);
+      pdf.setFillColor(couleur).lines(cotes, M + 7.6 + pts[0][0], 13.3 + pts[0][1], [1, 1], "F", true);
     }
-    police(17, true);
-    pdf.text(net(site.nom), M, 30.5);
   }
-  let y = 39;
-  police(9, false, GRIS);
-  for (const t of [site.adresse, `${site.code_postal} ${site.ville}`, `Tél. ${site.telephone}`, site.email, site.legal.siret && `SIRET ${site.legal.siret}`])
-    if (t) { pdf.text(net(t), M, y); y += 4.4; }
+  const L = site.legal;
+  police(21, true);
+  pdf.text(net(site.nom.toUpperCase()), M, 41);
+  let y = 47;
+  for (const [t, taille] of [[L.forme_juridique, 9], [site.adresse.toUpperCase(), 10.5], [`${site.code_postal} ${site.ville}`.trim().toUpperCase(), 10.5], [site.slogan.toUpperCase(), 9], [site.telephone && `Tél. : ${site.telephone}`, 10.5], [site.email, 10.5], [L.siret && `SIRET : N° ${L.siret}`, 10.5]] as [string, number][]) {
+    if (!t) continue;
+    police(taille);
+    y = bloc(t, M, y, XC - M - 4, 4.9);
+  }
 
-  police(titre.length > 12 ? 19 : 25, true);
-  pdf.text(net(titre), 210 - M, 22, { align: "right" });
-  police(11, true, ORANGE);
-  pdf.text(net(d.numero ? `N° ${numero}` : "Brouillon, sans valeur"), 210 - M, 29, { align: "right" });
-  police(9.5, false, GRIS);
-  const infos = [`Date : ${dateFr(d.date_emission)}`];
-  if (devis?.date_validite) infos.push(`Valable jusqu'au ${dateFr(devis.date_validite)}`);
-  if (devis?.date_travaux) infos.push(`Début des travaux prévu : ${dateFr(devis.date_travaux)}`);
-  if (devis?.duree_travaux) infos.push(`Durée estimée : ${devis.duree_travaux}`);
-  if (fact && fact.type !== "avoir") infos.push(`Échéance : ${dateFr(fact.date_echeance)}`);
-  if (fact?.date_prestation) infos.push(`Date des travaux : ${dateFr(fact.date_prestation)}`);
-  if (e.genre === "facture" && e.origine) infos.push(`Annule la facture ${e.origine.numero} du ${dateFr(e.origine.date_emission)}`);
-  infos.forEach((t, i) => pdf.text(net(t), 210 - M, 36 + i * 4.6, { align: "right" }));
-
-  // Client
-  y = Math.max(y + 4, 36 + infos.length * 4.6 + 4);
-  pdf.setFillColor(245, 246, 248);
+  cadre(XC, 12, D - XC, 11);
+  police(14, true);
+  pdf.text(net(d.numero ? `${titre.toUpperCase()} : ${numero}` : `${titre.toUpperCase()} (BROUILLON)`), (XC + D) / 2, 19.2, { align: "center", maxWidth: D - XC - 4 });
+  let yc = 31;
   const c = client;
-  const lignesClient = c
-    ? [c.societe, `${c.prenom} ${c.nom}`.trim(), c.adresse, `${c.code_postal} ${c.ville}`.trim(), c.siret && `SIRET ${c.siret}`].filter(Boolean) as string[]
-    : ["Client à préciser"];
-  const hBloc = Math.max(24, 11 + lignesClient.length * 4.8);
-  pdf.rect(M, y, 210 - 2 * M, hBloc, "F");
-  police(8.5, true, GRIS);
-  pdf.text("Client", 110, y + 6);
-  pdf.text(net("Objet et chantier"), M + 5, y + 6);
-  police(10.5, true);
-  pdf.text(net(lignesClient[0]), 110, y + 11.5);
+  police(12.5, true);
+  yc = bloc(`CLIENT : ${c ? [c.societe, `${c.prenom} ${c.nom}`.trim()].filter(Boolean).join(", ") : "à préciser"}`, XC, yc, D - XC, 5.6);
+  police(11);
+  const lieu = c ? [c.adresse, `${c.code_postal} ${c.ville}`.trim()].filter(Boolean).join("\n") : "";
+  if (lieu) yc = bloc(`ADRESSE : ${lieu}`, XC, yc + 0.6, D - XC, 5);
+  if (c?.siret) yc = bloc(`SIRET : ${c.siret}`, XC, yc, D - XC, 5);
   police(10);
-  pdf.text(lignesClient.slice(1).map(net), 110, y + 16.3, { lineHeightFactor: 1.3 });
-  police(10.5, true);
-  const yo = bloc(d.objet || "Travaux", M + 5, y + 11.5, 82, 4.8);
-  police(9.5, false, GRIS);
-  if (d.adresse_chantier) bloc(d.adresse_chantier, M + 5, yo + 0.4, 82);
-  y += hBloc + 7;
+  if (d.objet) yc = bloc(`OBJET : ${d.objet}`, XC, yc + 2, D - XC, 4.6);
+  if (d.adresse_chantier && d.adresse_chantier !== lieu.replace("\n", ", ")) yc = bloc(`CHANTIER : ${d.adresse_chantier}`, XC, yc, D - XC - 3, 4.6);
 
-  // Lignes
+  const infos = [`DATE : ${dateFr(d.date_emission)}`];
+  if (devis?.date_validite) infos.push(`Valable jusqu'au ${dateFr(devis.date_validite)}`);
+  if (devis?.date_travaux) infos.push(`Début des travaux : ${dateFr(devis.date_travaux)}`);
+  if (devis?.duree_travaux) infos.push(`Durée : ${devis.duree_travaux}`);
+  if (fact && fact.type !== "avoir") infos.push(`Échéance : ${dateFr(fact.date_echeance)}`);
+  if (fact?.date_prestation) infos.push(`Travaux du ${dateFr(fact.date_prestation)}`);
+  if (e.genre === "facture" && e.origine) infos.push(`Annule la facture ${e.origine.numero} du ${dateFr(e.origine.date_emission)}`);
+  y = Math.max(y, yc) + 1;
+  police(9.5);
+  const dates = pdf.splitTextToSize(net(infos.join("     ")), D - M - 5) as string[];
+  cadre(M, y, D - M, 3.6 + dates.length * 4.4);
+  pdf.text(dates, M + 2.5, y + 5, { lineHeightFactor: 1.3 });
+  y += 3.6 + dates.length * 4.4 + 5;
+
+  // Lignes. La quantité s'écrit avec le prix unitaire, pour garder les quatre colonnes du modèle.
+  const LARGEURS = [21, 0, 36, 36];
+  LARGEURS[1] = D - M - 93;
+  const unitaire = (l: (typeof d.lignes)[number]) => (l.quantite === 1 ? eur(l.prix) : `${nombre(l.quantite).replace(/\s/g, " ")} ${l.unite} x${eur(l.prix).length + l.unite.length > 12 ? "\n" : " "}${eur(l.prix)}`);
+  let n1 = 0;
+  const depart = y;
   autoTable(pdf, {
     startY: y,
     margin: { left: M, right: M, top: 20, bottom: 26 },
-    head: [["Désignation", "Qté", "Unité", "Prix HT", ...(sansTva ? [] : ["TVA"]), "Total HT"]],
+    head: [["NUMÉRO", "DESCRIPTION", "PRIX UNITAIRE", sansTva && regime !== "attente" ? "TOTAL HT/TTC" : "TOTAL HT"]],
     body: d.lignes.map((l) =>
       l.type === "titre"
-        ? [{ content: net(l.designation), colSpan: sansTva ? 5 : 6, styles: { fontStyle: "bold" as const, fillColor: [236, 239, 243] as [number, number, number] } }]
-        : [net(l.designation), nombre(l.quantite).replace(/\s/g, " "), l.unite, eur(l.prix), ...(sansTva ? [] : [`${String(l.tva).replace(".", ",")} %`]), eur(ligneHT(l))]),
-    styles: { font: "helvetica", fontSize: 9.5, textColor: NUIT, cellPadding: { vertical: 2.3, horizontal: 2 }, lineColor: [220, 225, 232], lineWidth: { bottom: 0.2 } },
-    headStyles: { fillColor: NUIT, textColor: 255, fontStyle: "bold", lineWidth: 0 },
-    columnStyles: { 1: { halign: "right", cellWidth: 16 }, 2: { cellWidth: 17 }, 3: { halign: "right", cellWidth: 27 }, ...(sansTva ? { 4: { halign: "right", cellWidth: 28 } } : { 4: { halign: "right", cellWidth: 15 }, 5: { halign: "right", cellWidth: 27 } }) },
-    didParseCell: (x) => { if (x.section === "head" && x.column.index && x.column.index !== 2) x.cell.styles.halign = "right"; },
-    theme: "plain",
+        ? ["", { content: net(l.designation), styles: { fontStyle: "bold" as const } }, "", ""]
+        : [String(++n1), net(l.designation) + (sansTva ? "" : `\nTVA ${String(l.tva).replace(".", ",")} %`), net(unitaire(l)), eur(ligneHT(l))]),
+    styles: { font: "helvetica", fontSize: 10, textColor: NOIR, cellPadding: { vertical: 2.4, horizontal: 2 }, lineColor: NOIR, lineWidth: 0.2, valign: "middle" },
+    headStyles: { fillColor: FOND, textColor: NOIR, fontStyle: "bold", halign: "center", lineWidth: 0.5, minCellHeight: 10 },
+    columnStyles: { 0: { halign: "center", cellWidth: LARGEURS[0] }, 1: { cellWidth: LARGEURS[1] }, 2: { halign: "right", cellWidth: LARGEURS[2] }, 3: { halign: "right", cellWidth: LARGEURS[3] } },
+    theme: "grid",
     rowPageBreak: "avoid",
+    didDrawPage: (x) => {
+      const haut = x.pageNumber === 1 ? depart : 20;
+      pdf.setDrawColor(...NOIR).setLineWidth(0.5).rect(M, haut, D - M, (x.cursor?.y ?? haut) - haut);
+    },
   });
-  y = (pdf as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+  y = (pdf as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
   const place = (h: number) => { if (y + h > BAS) { pdf.addPage(); y = 20; } };
 
-  // Totaux
-  const t = calculerTotaux(d.lignes);
-  const tot: [string, string, boolean?][] = [["Total HT", eur(t.total_ht)]];
-  if (!sansTva) for (const x of t.parTaux) tot.push([`TVA ${String(x.taux).replace(".", ",")} % sur ${eur(x.base)}`, eur(x.montant)]);
-  tot.push([regime === "attente" ? "Total hors taxes" : franchise ? "Total à payer" : "Total TTC", eur(t.total_ttc), true]);
-  if (e.genre === "facture" && e.doc.type !== "avoir") {
-    const paye = totalPaye(e.paiements, e.doc.id);
-    if (paye) tot.push(["Déjà réglé", eur(-paye)], ["Reste à payer", eur(resteAPayer(e.doc, e.paiements)), true]);
-  }
-  place(tot.length * 7 + 8);
-  for (const [a, b, fort] of tot) {
-    if (fort) y += 1.6;
-    if (fort) { pdf.setFillColor(...NUIT); pdf.rect(112, y - 4.8, 210 - M - 112, 7.4, "F"); }
-    police(fort ? 11 : 10, fort, fort ? [255, 255, 255] : NUIT);
-    pdf.text(net(a), 115, y + 0.2);
-    pdf.text(b, 210 - M - 3, y + 0.2, { align: "right" });
-    y += fort ? 8.2 : 6;
-  }
-  y += 3;
-
-  // Notes et mentions
+  // Notes et mentions : préparées avant d'être écrites, pour connaître la place qu'il reste au tableau.
+  const mentions: [string, string[]][] = [];
   const para = (tt: string, texte: string) => {
-    if (!texte.trim()) return;
-    const l = pdf.setFontSize(9).splitTextToSize(net(texte), 210 - 2 * M) as string[];
-    place(Math.min(l.length * 4 + 6, 60));
-    police(9.5, true);
-    pdf.text(net(tt), M, y);
-    y += 4.6;
-    police(9, false, GRIS);
-    for (const x of l) { place(4); pdf.text(x, M, y); y += 4; }
-    y += 3;
+    if (texte.trim()) mentions.push([net(tt), pdf.setFont("helvetica", "normal").setFontSize(8).splitTextToSize(net(texte), D - M) as string[]]);
   };
   const reduit = !sansTva && d.lignes.some((l) => l.type === "ligne" && l.tva > 0 && l.tva < 20);
-  const L = site.legal;
   para("Notes", d.notes);
   para("Conditions", d.conditions);
-  if (franchise) para("TVA", "TVA non applicable, article 293 B du Code général des impôts.");
-  if (regime === "attente") para("TVA", "Montants hors taxes. Régime de TVA à préciser avant signature.");
   if (reduit && fact?.type !== "avoir") para("TVA à taux réduit", facturation.mention_tva_reduite);
   if (devis) para("Gestion des déchets", facturation.gestion_dechets);
   if (fact && fact.type !== "avoir") {
@@ -175,26 +154,83 @@ export async function creerPdf(e: Entree, client: Client | ClientFige | null | u
   para("Assurance professionnelle", L.assureur ? `${L.assureur}${L.assurance_police ? `, contrat n° ${L.assurance_police}` : ""}${L.assurance_zone ? `. Couverture géographique : ${L.assurance_zone}` : ""}.` : "");
   if (L.mediateur && client && "type" in client && client.type === "particulier") para("Médiateur de la consommation", L.mediateur);
 
+
+  // Totaux
+  const t = calculerTotaux(d.lignes);
+  const tot: [string, string][] = sansTva ? [] : [["TOTAL HT", eur(t.total_ht)], ...t.parTaux.map((x) => [`TVA ${String(x.taux).replace(".", ",")} % sur ${eur(x.base)}`, eur(x.montant)] as [string, string])];
+  tot.push([regime === "attente" ? "TOTAL HT" : franchise ? "TOTAL HT/TTC" : "TOTAL TTC", eur(t.total_ttc)]);
+  if (e.genre === "facture" && e.doc.type !== "avoir") {
+    const paye = totalPaye(e.paiements, e.doc.id);
+    if (paye) tot.push(["DÉJÀ RÉGLÉ", eur(-paye)], ["RESTE À PAYER", eur(resteAPayer(e.doc, e.paiements))]);
+  }
+  const mentionTva = franchise ? "TVA non applicable, article 293 B du CGI" : regime === "attente" ? "Montants hors taxes. Régime de TVA à préciser avant signature." : "";
+  const identite = [L.siret && `N° SIRET ${L.siret}`, L.immatriculation, L.tva_intra && `TVA ${L.tva_intra}`, mentionTva].filter(Boolean).join(" - ");
+  const hTot = tot.length === 1 ? 20 : tot.length * 8 + 9;
+  const hMentions = mentions.reduce((h, [, l]) => h + l.length * 3.5 + 5.6, 0) + (devis ? 27 : 0);
+  const X4 = D - LARGEURS[3];
+  // Le tableau descend jusqu'en bas, comme sur le modèle, quand la page n'est pas pleine.
+  const vide = BAS - y - hTot - 5 - hMentions;
+  if (vide > 6) {
+    const h = Math.min(vide, 75);
+    pdf.setDrawColor(...NOIR).setLineWidth(0.2);
+    for (const x of [M + LARGEURS[0], X4 - LARGEURS[2], X4]) pdf.line(x, y, x, y + h);
+    pdf.setLineWidth(0.5).rect(M, y, D - M, h);
+    y += h;
+  }
+  place(hTot);
+  pdf.setDrawColor(...NOIR).setLineWidth(0.5);
+  const texteIdentite = (x: number, yy: number, l: number) => {
+    police(8);
+    const li = pdf.splitTextToSize(net(identite), l) as string[];
+    pdf.text(li, x, yy - ((li.length - 1) * 3.6) / 2, { align: "center", lineHeightFactor: 1.27 });
+  };
+  if (tot.length === 1) {
+    pdf.rect(M, y, X4 - M, 20).rect(X4, y, D - X4, 9).rect(X4, y + 9, D - X4, 11);
+    texteIdentite((M + X4) / 2, y + 11, X4 - M - 6);
+    police(11, true);
+    pdf.text(tot[0][0], (X4 + D) / 2, y + 6, { align: "center" });
+    police(13, true);
+    pdf.text(tot[0][1], D - 2, y + 16.4, { align: "right" });
+  } else {
+    tot.forEach(([a, b], i) => {
+      const gras = i === tot.length - 1 || a === "TOTAL TTC" || a === "TOTAL HT/TTC";
+      pdf.rect(M, y + i * 8, X4 - M, 8).rect(X4, y + i * 8, D - X4, 8);
+      police(gras ? 11 : 10, gras);
+      pdf.text(net(a), X4 - 3, y + i * 8 + 5.4, { align: "right" });
+      pdf.text(b, D - 2, y + i * 8 + 5.4, { align: "right" });
+    });
+    pdf.rect(M, y + tot.length * 8, D - M, 9);
+    texteIdentite((M + D) / 2, y + tot.length * 8 + 5.4, D - M - 6);
+  }
+  y += hTot + 5;
+
+  for (const [tt, l] of mentions) {
+    place(Math.min(l.length * 3.5 + 5, 50));
+    police(8.5, true);
+    pdf.text(tt, M, y);
+    y += 3.8;
+    police(8, false, GRIS);
+    for (const x of l) { place(4); pdf.text(x, M, y); y += 3.5; }
+    y += 1.8;
+  }
+
   if (devis) {
-    place(36);
-    pdf.setDrawColor(...NUIT).setLineWidth(0.3).rect(112, y, 210 - M - 112, 32);
+    place(26);
+    pdf.setDrawColor(...NOIR).setLineWidth(0.3).rect(XC, y - 1, D - XC, 25);
     police(9.5, true);
-    pdf.text("Bon pour accord", 115, y + 6);
-    police(8.5, false, GRIS);
-    pdf.text(["Date, signature et mention manuscrite", net("« Bon pour accord »")], 115, y + 11);
+    pdf.text("BON POUR ACCORD", XC + 3, y + 4);
+    police(8, false, GRIS);
+    pdf.text(["Date, signature et mention manuscrite", net("« Bon pour accord »")], XC + 3, y + 8.4);
   }
 
   // Pied de page légal sur chaque page
-  const pied = [
-    [site.nom, L.forme_juridique, L.capital && `capital ${L.capital}`].filter(Boolean).join(", "),
-    [L.siret && `SIRET ${L.siret}`, L.immatriculation, L.tva_intra && `TVA ${L.tva_intra}`].filter(Boolean).join(" – "),
-  ].filter(Boolean);
+  const pied = [[site.nom, L.forme_juridique, L.capital && `capital ${L.capital}`].filter(Boolean).join(", "), L.siret && `SIRET ${L.siret}`].filter(Boolean).join(" - ");
   const n = pdf.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
     pdf.setPage(i);
-    pdf.setDrawColor(...ORANGE).setLineWidth(0.5).line(M, 280, 210 - M, 280);
+    pdf.setDrawColor(...FOND).setLineWidth(0.5).line(M, 280, 210 - M, 280);
     police(8, false, GRIS);
-    pdf.text(pied.map(net), M, 285, { lineHeightFactor: 1.35 });
+    pdf.text(net(pied), M, 285);
     pdf.text(`${numero === "Brouillon" ? "" : net(numero) + " – "}page ${i}/${n}`, 210 - M, 285, { align: "right" });
   }
   return pdf.output("blob");

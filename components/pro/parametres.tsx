@@ -106,7 +106,7 @@ function TextesSite() {
         })}</ul>
         <button type="button" className="btn btn-clair btn-petit mt-3" onClick={() => setV((s) => ({ ...s, engagements: [...s.engagements, { titre: "", texte: "" }] }))}><Plus className="size-5" aria-hidden />Ajouter un engagement</button>
       </Bloc>
-      <Bloc titre="Page L'entreprise"><div className="grid gap-4">{champ("a_propos", "Une entreprise familiale", { long: 5 })}{champ("savoir_faire", "Le savoir-faire", { long: 5 })}</div></Bloc>
+      <Bloc titre="Page L'entreprise"><div className="grid gap-4">{champ("a_propos", "Notre façon de travailler", { long: 5 })}{champ("savoir_faire", "Le savoir-faire", { long: 5 })}</div></Bloc>
       {barre}
     </div>
   );
