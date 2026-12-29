@@ -8,15 +8,15 @@ export const TELEPHONE_PROVISOIRE = "01 99 00 00 00"; // numéro réservé à la
 export const EMAIL_PROVISOIRE = "contact@exemple.fr";
 
 export const PARAMETRES_SITE: ParametresSite = {
-  nom: "LFrenovation",
+  nom: "Rénovation LF",
   slogan: "Bâtiment et rénovation à Chelles",
   titre_accueil: "Votre maison mérite des travaux bien faits.",
   texte_accueil:
-    "Rénovation complète, cuisine, salle de bains, façade : LFrenovation prend en charge vos travaux à Chelles et dans toute l'Île-de-France, du premier rendez-vous à la remise des clés.",
+    "Rénovation complète, cuisine, salle de bains, façade : Rénovation LF prend en charge vos travaux à Chelles et dans toute l'Île-de-France, du premier rendez-vous à la remise des clés.",
   presentation:
-    "LFrenovation est une entreprise familiale installée à Chelles, en Seine-et-Marne. Vous avez un seul interlocuteur pour tous les corps de métier : il visite, il chiffre, il suit le chantier et il en répond.",
+    "Rénovation LF est une entreprise familiale installée à Chelles, en Seine-et-Marne. Vous avez un seul interlocuteur pour tous les corps de métier : il visite, il chiffre, il suit le chantier et il en répond.",
   a_propos:
-    "LFrenovation est une affaire de famille. Nous rénovons des maisons et des appartements avec une idée simple : travailler chez vous comme nous le ferions chez nous. Cela veut dire arriver à l'heure, protéger ce qui doit l'être, expliquer ce que l'on fait et laisser un lieu propre.",
+    "Rénovation LF est une affaire de famille. Nous rénovons des maisons et des appartements avec une idée simple : travailler chez vous comme nous le ferions chez nous. Cela veut dire arriver à l'heure, protéger ce qui doit l'être, expliquer ce que l'on fait et laisser un lieu propre.",
   savoir_faire:
     "Maçonnerie, plâtrerie, électricité, plomberie, carrelage, peinture : une rénovation réussie dépend surtout de l'ordre dans lequel ces métiers s'enchaînent. Nous préparons les supports avant de penser aux finitions, et nous vérifions chaque étape avant de la recouvrir.",
   engagements: [
@@ -66,7 +66,7 @@ export const PARAMETRES_FACTURATION: ParametresFacturation = {
   bic: "",
   conditions_devis:
     "Acompte de 30 % à la commande, situations selon l'avancement, solde à la réception des travaux. Tout travail supplémentaire fait l'objet d'un avenant signé avant exécution.",
-  conditions_facture: "Paiement par virement ou chèque à l'ordre de LFrenovation. Pas d'escompte pour paiement anticipé.",
+  conditions_facture: "Paiement par virement ou chèque à l'ordre de Rénovation LF. Pas d'escompte pour paiement anticipé.",
   mention_tva_reduite:
     "Le client certifie que les travaux portent sur un logement achevé depuis plus de deux ans, affecté à l'habitation, et qu'ils remplissent les conditions d'application du taux réduit de TVA.",
   penalites:

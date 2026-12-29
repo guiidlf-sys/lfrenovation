@@ -12,11 +12,11 @@ export function Marque({ clair = false, className = "" }: { clair?: boolean; cla
 }
 
 export function LogoTexte({ nom, clair = false }: { nom: string; clair?: boolean }) {
-  const [, lf, reste] = nom.match(/^(LF)(.*)$/) ?? [null, "", nom];
+  const [, reste, lf] = nom.match(/^(.*?)(LF)$/) ?? [null, nom, ""];
   return (
     <span className={`titre text-[1.35rem] leading-none ${clair ? "text-white" : "text-nuit-900"}`}>
-      {lf}
       <span className="font-medium">{reste}</span>
+      {lf}
     </span>
   );
 }

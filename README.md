@@ -1,4 +1,4 @@
-# LFrenovation : site et espace pro
+# Rénovation LF : site et espace pro
 
 Site public de l'entreprise et logiciel de gestion (devis, factures, clients, chantiers, calendrier, demandes, messages, documents), avec un espace client. Utilisable sur ordinateur et téléphone.
 

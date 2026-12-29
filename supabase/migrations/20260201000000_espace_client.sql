@@ -1,4 +1,4 @@
--- LFrenovation : comptes clients, messagerie et rendez-vous demandés en ligne.
+-- Rénovation LF : comptes clients, messagerie et rendez-vous demandés en ligne.
 -- Un client ne lit aucune table de gestion : il passe par `mon_espace()`, qui ne renvoie
 -- que ses propres données, sans les notes internes ni les brouillons.
 

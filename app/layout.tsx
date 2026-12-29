@@ -5,12 +5,12 @@ import { EnregistrerSW } from "@/components/ui/pwa";
 
 export const metadata: Metadata = {
   metadataBase: new URL(URL_SITE),
-  title: { default: "LFrenovation, rénovation et bâtiment à Chelles (77)", template: "%s | LFrenovation" },
+  title: { default: "Rénovation LF, bâtiment et travaux à Chelles (77)", template: "%s | Rénovation LF" },
   description: "Entreprise familiale de rénovation à Chelles (77500) : maçonnerie, peinture, plomberie, électricité, salle de bains, cuisine, façade. Devis en Seine-et-Marne et Île-de-France.",
-  applicationName: "LFrenovation",
-  appleWebApp: { capable: true, title: "LFrenovation", statusBarStyle: "default" },
+  applicationName: "Rénovation LF",
+  appleWebApp: { capable: true, title: "Rénovation LF", statusBarStyle: "default" },
   icons: { icon: [{ url: "/icone.svg", type: "image/svg+xml" }, { url: "/icone-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
-  openGraph: { type: "website", locale: "fr_FR", siteName: "LFrenovation", images: ["/partage.jpg"] },
+  openGraph: { type: "website", locale: "fr_FR", siteName: "Rénovation LF", images: ["/partage.jpg"] },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
 };

@@ -15,7 +15,7 @@ function Cadre({ titre, children }: { titre: string; children: React.ReactNode }
       <div className="grid place-items-center bg-white p-6 lg:rounded-l-3xl">
         <div className="w-full max-w-md">
           <Link href="/" className="mb-8 inline-flex min-h-11 items-center gap-2 font-semibold text-gris-600 hover:text-nuit-900"><ArrowLeft className="size-5" aria-hidden />Retour au site</Link>
-          <div className="mb-6 flex items-center gap-3 lg:hidden"><Marque className="h-10" /><LogoTexte nom="LFrenovation" /></div>
+          <div className="mb-6 flex items-center gap-3 lg:hidden"><Marque className="h-10" /><LogoTexte nom="Rénovation LF" /></div>
           <h1 className="text-4xl">{titre}</h1>
           {children}
         </div>

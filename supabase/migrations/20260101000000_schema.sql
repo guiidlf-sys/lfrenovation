@@ -1,4 +1,4 @@
--- LFrenovation : schéma, calculs, verrous et règles de sécurité.
+-- Rénovation LF : schéma, calculs, verrous et règles de sécurité.
 -- Principe : tout est fermé par défaut (RLS). Seul un compte présent dans
 -- `profils` avec le rôle admin accède aux données de gestion.
 
