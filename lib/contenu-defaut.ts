@@ -159,43 +159,29 @@ export const PRESTATIONS: Prestation[] = [
 const r = (n: number, x: Omit<Realisation, "id" | "ordre" | "illustratif" | "publie">): Realisation => ({
   id: `b0000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   ordre: n,
-  illustratif: true,
+  illustratif: false,
   publie: true,
   ...x,
 });
 const img = (nom: string, legende: string) => ({ src: `/images/${nom}.jpg`, legende });
 
-/** Les quatre premiers sont de vrais chantiers. Les exemples d'ambiance qui suivent n'en sont pas, et le site l'indique. */
+/** Vrais chantiers de l'entreprise : aucun exemple d'illustration dans la galerie. */
 export const REALISATIONS: Realisation[] = [
   { ...r(3, { titre: "Double douche à l'italienne", categorie: "Salle de bains", ville: "", annee: "",
     description: "Création d'une grande douche à deux colonnes : cloisons en plaques hydrofuges, niche encastrée, arrivées d'eau et évacuation au sol, puis carrelage grand format effet marbre noir et robinetterie dorée.",
     photos: [img("chantier-douche-4", "Après : la douche avec ses deux colonnes dorées"), img("chantier-douche-1", "Avant : plaques hydrofuges et niche en place"), img("chantier-douche-2", "Pendant : joints, arrivées d'eau et évacuation au sol"), img("chantier-douche-3", "Pendant : carrelage effet marbre noir posé")],
-    avant: "/images/chantier-douche-avant.jpg", apres: "/images/chantier-douche-apres.jpg" }), ordre: -3, illustratif: false },
+    avant: "/images/chantier-douche-avant.jpg", apres: "/images/chantier-douche-apres.jpg" }), ordre: -3 },
   { ...r(6, { titre: "Escalier habillé de carrelage", categorie: "Rénovation complète", ville: "", annee: "",
     description: "Reprise d'un escalier en béton brut : marches et contremarches en carrelage effet marbre blanc, profilés dorés sur les nez de marche, sol assorti et claustra en bois côté séjour.",
     photos: [img("chantier-escalier-4", "Après : l'escalier et son claustra vus du séjour"), img("chantier-escalier-3", "Marches carrelées et profilés dorés"), img("chantier-escalier-2", "Marches et sol en carrelage effet marbre blanc"), img("chantier-escalier-1", "Avant : escalier en béton brut, zone étayée")],
-    avant: "/images/chantier-escalier-avant.jpg", apres: "/images/chantier-escalier-apres.jpg" }), ordre: -2, illustratif: false },
+    avant: "/images/chantier-escalier-avant.jpg", apres: "/images/chantier-escalier-apres.jpg" }), ordre: -2 },
   { ...r(4, { titre: "Placard sur mesure toute la largeur", categorie: "Menuiserie", ville: "", annee: "",
     description: "Fabrication et pose de rangements du sol au plafond : colonne centrale à portes, caissons hauts et deux niches laissées libres de chaque côté.",
     photos: [img("chantier-placard-2", "Façades posées sur toute la largeur"), img("chantier-placard-1", "Pendant : montage des caissons")],
-    avant: "/images/chantier-placard-avant.jpg", apres: "/images/chantier-placard-apres.jpg" }), ordre: -1, illustratif: false },
+    avant: "/images/chantier-placard-avant.jpg", apres: "/images/chantier-placard-apres.jpg" }), ordre: -1 },
   { ...r(5, { titre: "Grand sol effet marbre noir", categorie: "Carrelage", ville: "", annee: "",
     description: "Pose d'un carrelage grand format effet marbre noir dans une vaste pièce ouverte sur le jardin, avec des croisillons autonivelants pour un sol bien plan.",
-    photos: [img("chantier-sol-1", "Pose en cours, croisillons autonivelants en place")], avant: null, apres: null }), ordre: 0, illustratif: false },
-  r(1, { titre: "Cuisine familiale repensée", categorie: "Cuisine", ville: "", annee: "",
-    description: "Exemple de transformation : les anciens meubles laissent place à des façades claires, à un îlot central et à un éclairage au-dessus des zones de préparation.",
-    photos: [img("real-cuisine-2", "Façades claires et îlot"), img("real-cuisine-avant", "Avant : meubles d'origine")],
-    avant: "/images/real-cuisine-avant.jpg", apres: "/images/real-cuisine-2.jpg" }),
-  r(2, { titre: "Combles transformés en pièce de vie", categorie: "Combles et isolation", ville: "", annee: "",
-    description: "Exemple d'aménagement : isolation sous rampants, plâtrerie, fenêtre de toit et parquet pour gagner une vraie pièce sous le toit.",
-    photos: [img("real-combles", "Parquet posé et murs peints"), img("isolation", "Avant : support en attente de finition")],
-    avant: "/images/isolation.jpg", apres: "/images/real-combles.jpg" }),
-  r(7, { titre: "Façade enduit et brique", categorie: "Façade", ville: "", annee: "",
-    description: "Exemple de ravalement : enduit clair à l'étage, briques nettoyées et menuiseries repeintes.",
-    photos: [img("facade", "Enduit et brique"), img("accueil-4", "Façade en brique")], avant: null, apres: null }),
-  r(8, { titre: "Terrasse en bois", categorie: "Extérieur", ville: "", annee: "",
-    description: "Exemple d'aménagement : platelage bois, garde-corps et coin repas à l'abri des regards.",
-    photos: [img("real-terrasse", "Platelage et garde-corps"), img("exterieur", "Pergola et coin repas")], avant: null, apres: null }),
+    photos: [img("chantier-sol-1", "Pose en cours, croisillons autonivelants en place")], avant: null, apres: null }), ordre: 0 },
 ];
 
 export const CONTENU_DEFAUT: ContenuSite = {
