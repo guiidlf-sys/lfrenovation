@@ -24,6 +24,7 @@ const MENU: [string, string, LucideIcon][] = [
 ];
 const RAPIDE: [string, string, LucideIcon][] = [
   ["/pro/devis/nouveau", "Nouveau devis", FileText],
+  ["/pro/devis/nouveau?feuille=1", "Devis vierge à remplir", FileText],
   ["/pro/devis/nouveau?importer=1", "Ajouter un devis existant (PDF ou photo)", FolderOpen],
   ["/pro/factures/nouveau", "Nouvelle facture", Receipt],
   ["/pro/clients?nouveau=1", "Nouveau client", Users],

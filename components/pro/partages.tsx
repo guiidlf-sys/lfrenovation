@@ -135,7 +135,7 @@ export function EditeurLignes({ lignes, onLignes, lecture = false }: { lignes: L
     </>
   );
 }
-function Totaux({ t, regime }: { t: ReturnType<typeof calculerTotaux>; regime: "normal" | "franchise" | "attente" }) {
+export function Totaux({ t, regime }: { t: ReturnType<typeof calculerTotaux>; regime: "normal" | "franchise" | "attente" }) {
   return (
     <dl className="chiffres mt-6 ml-auto max-w-sm space-y-2 text-lg" aria-live="polite">
       <div className="flex justify-between"><dt>Total HT</dt><dd>{euros(t.total_ht)}</dd></div>

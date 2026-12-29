@@ -76,7 +76,7 @@ export function Nombre({ valeur, onValeur, decimales = 2, suffixe, className = "
   }, [valeur]);
   return (
     <span className="relative block">
-      <input {...p} inputMode="decimal" className={`champ chiffres ${suffixe ? "pr-9" : ""} ${className}`} placeholder="0" value={texte}
+      <input {...p} inputMode="decimal" className={`champ chiffres ${suffixe ? "pr-9" : ""} ${className}`} placeholder={p.placeholder ?? "0"} value={texte}
         onChange={(e) => { setTexte(e.target.value); onValeur(lire(e.target.value)); }} onBlur={() => setTexte(ecrire(lire(texte)))} />
       {suffixe && <span className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center text-gris-600" aria-hidden>{suffixe}</span>}
     </span>

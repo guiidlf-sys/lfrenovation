@@ -1,7 +1,7 @@
 "use client";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Copy, Download, Lock, Plus, Receipt, Send, Trash2, Upload } from "lucide-react";
+import { Copy, Download, FileText, Lock, Plus, Receipt, Send, Trash2, Upload } from "lucide-react";
 import type { Devis, StatutDevis } from "@/lib/types";
 import { calculerTotaux, statutDevis } from "@/lib/calculs";
 import { aujourdhui, correspond, dateFr, euros, nomClient } from "@/lib/format";
@@ -12,6 +12,7 @@ import { telecharger } from "@/lib/telecharger";
 import { ZoneDepot } from "@/components/ui/fichiers";
 import { adresseClient, ligneVide, useActions } from "./actions";
 import { usePro } from "./donnees";
+import { FeuilleDevis } from "./feuille";
 import { ChoixChantier, ChoixClient, EditeurLignes, LigneFichier } from "./partages";
 import { BarreEnregistrer, Bloc, Champ, Choix, Etiquette, Fenetre, Filtres, Lien, Nombre, Recherche, Saisie, Tete, Texte, Vide } from "./ui";
 
@@ -20,7 +21,6 @@ const TRIS = [["date-", "Plus récents"], ["date+", "Plus anciens"], ["montant-"
 
 export function ListeDevis() {
   const { db } = usePro();
-  const a = useActions();
   const q = useSearchParams().get("statut") as Filtre | null;
   const [filtre, setFiltre] = useState<Filtre>(q ?? "tous");
   const [rech, setRech] = useState("");
@@ -41,7 +41,7 @@ export function ListeDevis() {
   return (
     <>
       <Tete titre="Devis">
-        <button className="btn btn-clair" onClick={() => void a.telechargerPdf({ genre: "devis", vierge: true, doc: a.nouveauDevis({ lignes: Array.from({ length: 10 }, () => ligneVide(0)) }) })}><Download className="size-5" aria-hidden />Devis vierge</button>
+        <Lien href="/pro/devis/nouveau?feuille=1" className="btn btn-clair"><FileText className="size-5" aria-hidden />Devis vierge</Lien>
         <Lien href="/pro/devis/nouveau?importer=1" className="btn btn-clair"><Upload className="size-5" aria-hidden />Ajouter un PDF</Lien>
         <Lien href="/pro/devis/nouveau" className="btn btn-orange"><Plus className="size-5" aria-hidden />Nouveau devis</Lien>
       </Tete>
@@ -85,6 +85,7 @@ export function PageDevis() {
   const a = useActions();
   const existant = db.devis.find((d) => d.id === id);
   if (id !== "nouveau" && !existant) return <Vide titre="Ce devis n'existe plus"><Lien href="/pro/devis" className="btn btn-nuit">Retour aux devis</Lien></Vide>;
+  if (id === "nouveau" && params.get("feuille")) return <FeuilleDevis />;
   const client = db.clients.find((c) => c.id === params.get("client"));
   const demande = db.demandes.find((d) => d.id === params.get("demande"));
   const neuf = () => a.nouveauDevis({
