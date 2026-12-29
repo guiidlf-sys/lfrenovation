@@ -42,3 +42,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /lfrenovation-projet-complet.zip
+
+# netlify
+.netlify

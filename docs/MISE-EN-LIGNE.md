@@ -1,6 +1,6 @@
 # Mettre le site en ligne
 
-Comptez trois comptes : GitHub (le code), Supabase (les données) et Vercel (le site). Vérifiez les tarifs et conditions du moment : l'offre gratuite de Vercel est réservée à un usage non commercial, et celle de Supabase met en pause les projets inactifs. Pour une entreprise, prévoyez les offres payantes.
+Comptez trois comptes : GitHub (le code), Supabase (les données) et Netlify (le site). Vérifiez les tarifs et conditions du moment : l'offre gratuite de Netlify a une limite mensuelle, au-delà de laquelle le site est mis en pause jusqu'au mois suivant, et celle de Supabase met en pause les projets inactifs.
 
 ## 1. Supabase : la base de données
 
@@ -27,14 +27,18 @@ npm run admin:creer -- son.adresse@exemple.fr
 
 La commande affiche un mot de passe provisoire, à changer dans **Paramètres > Mot de passe**.
 
-## 3. Vercel : le site
+## 3. Netlify : le site
 
-1. Envoyez le projet dans un dépôt GitHub **privé**. `.env.local` n'est jamais envoyé.
-2. Sur [vercel.com](https://vercel.com), **Add New > Project**, puis choisissez le dépôt.
-3. Dans **Environment Variables**, ajoutez les quatre variables de `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` est secrète. `NEXT_PUBLIC_SITE_URL` est l'adresse finale, par exemple `https://votre-domaine.fr` ; sans elle, le site utilise l'adresse donnée par Vercel.
-4. **Deploy**. Ajoutez ensuite votre nom de domaine dans **Settings > Domains**.
+`netlify.toml` contient déjà les réglages et les deux valeurs publiques de Supabase. Si vous changez de projet Supabase, modifiez-les dans ce fichier.
 
-Après un changement de variable, relancez un déploiement.
+1. Sur [app.netlify.com/start](https://app.netlify.com/start), connectez-vous avec GitHub et choisissez le dépôt.
+2. Ajoutez une seule variable d'environnement : `SUPABASE_SERVICE_ROLE_KEY`, la clé secrète de Supabase.
+3. Lancez le déploiement. L'adresse gratuite se termine par `.netlify.app`.
+4. Plus tard, avec un nom de domaine : ajoutez-le dans Netlify, puis changez l'adresse dans Supabase (**URL Configuration**).
+
+Chaque envoi sur la branche `main` met le site à jour et consomme une partie du quota gratuit : regroupez les modifications.
+
+**Autre possibilité, Vercel** : le projet y fonctionne aussi, avec les trois premières variables de `.env.example`. Son offre gratuite est réservée à un usage non commercial : il faut l'offre payante pour une entreprise.
 
 ## 4. Avant d'ouvrir au public
 

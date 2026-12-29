@@ -5,6 +5,9 @@ const hote = supabase ? new URL(supabase) : null;
 const connexions = hote ? `${hote.origin} ${hote.origin.replace(/^http/, "ws")}` : "";
 const dev = process.env.NODE_ENV === "development";
 
+const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const netlify = !!process.env.NETLIFY;
+
 const securite = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -32,6 +35,10 @@ const securite = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: {
+    ADRESSE_HEBERGEUR: (netlify && process.env.URL) || (vercel ? `https://${vercel}` : ""),
+    SUR_NETLIFY: netlify ? "1" : "",
+  },
   // Le site public est régénéré à la demande (voir app/api/revalider) : pas besoin des Cache Components.
   cacheComponents: false,
   images: {
