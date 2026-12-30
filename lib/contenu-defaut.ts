@@ -121,7 +121,7 @@ export const PRESTATIONS: Prestation[] = [
   p(6, "carrelage", "Carrelage", "carreaux", "carrelage",
     "Sols et murs carrelés, du petit format au grand carreau.",
     "Planéité du support, étanchéité dans les pièces humides, calepinage des coupes : ces réglages se font avant la pose et évitent les carreaux qui sonnent creux.",
-    ["Sols et murs intérieurs", "Faïence de cuisine et de salle de bains", "Terrasses et balcons", "Dépose de l'ancien carrelage et ragréage"]),
+    ["Sols et murs intérieurs", "Faïence de salle de bains", "Terrasses et balcons", "Dépose de l'ancien carrelage et ragréage"]),
   p(7, "parquet-et-sols", "Parquet et revêtements de sol", "lames", "parquet",
     "Parquet massif, contrecollé, stratifié ou vinyle : le sol adapté à chaque pièce.",
     "Nous vérifions l'humidité et la planéité du support, puis nous vous aidons à choisir entre pose collée, flottante ou clouée. Un ancien parquet peut souvent être poncé et remis en état.",
